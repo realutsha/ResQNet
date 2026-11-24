@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-navy-900: #0B1F3A;
+  --color-navy-700: #17325C;
+  --color-navy-100: #E6EBF3;
+  --color-ink: #14202E;
+  --color-ink-muted: #566274;
+  --color-ink-faint: #7A8596;
+  --color-bg: #F3F4F6;
+  --color-surface: #FFFFFF;
+  --color-border: #D5DAE1;
+  --color-border-strong: #AEB7C4;
+  --color-action-orange: #C2410C;
+  --color-success: #1B6E3C;
+  --color-warning: #A15C07;
+  --color-critical: #B42318;
+  --color-info: #1D4F91;
+  
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --radius-table: 0px;
+}
+
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--color-ink);
+  background-color: var(--color-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Accessible focus ring per DESIGN.md: 2px navy-900 with 2px offset */
+*:focus-visible {
+  outline: 2px solid var(--color-navy-900);
+  outline-offset: 2px;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

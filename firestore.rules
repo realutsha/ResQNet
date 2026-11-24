@@ -1,0 +1,59 @@
+rules_version = '2';
+
+/**
+ * ResQNet — Authoritative Firestore Security Rules (Step 3D.1)
+ * 
+ * Enforces authoritative security boundaries at the database level:
+ * - Authenticated users can read their own profile document only.
+ * - Authenticated users can create their own profile document only,
+ *   strictly validated with role == 'citizen', exact schema fields,
+ *   and strict server timestamps (createdAt == request.time && updatedAt == request.time).
+ * - Client-side profile updates and deletions are strictly DENIED.
+ * - Coordinator promotion is strictly an administrative action (outside client rules).
+ * - All other collections and paths are strictly DENIED by default.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isValidNewCitizenProfile(uid) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'photoURL', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.email is string
+        && (data.photoURL == null || data.photoURL is string)
+        && data.role == 'citizen'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    // User profiles: users/{uid}
+    match /users/{uid} {
+      // Authenticated users may read their own profile document only
+      allow read: if isOwner(uid);
+
+      // Authenticated users may create their own profile with citizen role only
+      allow create: if isOwner(uid) && isValidNewCitizenProfile(uid);
+
+      // Client-side updates and deletions are forbidden.
+      // Role modifications or promotions are reserved for administrative tools.
+      allow update, delete: if false;
+    }
+
+    // Default deny-all policy for all other collections and documents
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
