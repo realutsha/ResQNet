@@ -20,6 +20,7 @@ import {
 import { DemoBanner } from "./DemoBanner";
 import { EmergencyNotice } from "./EmergencyNotice";
 import { useAuth } from "../shared/contexts/useAuth";
+import { isDemoModeEnabled } from "../shared/api/firebase";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -48,10 +49,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       : []),
   ];
 
+  const isDemoMode = isDemoModeEnabled();
+
   return (
     <div className="min-h-screen flex flex-col bg-bg text-ink font-sans">
-      {/* Top Demo Banner */}
-      <DemoBanner />
+      {/* Top Demo Banner (strictly gated behind explicit VITE_DEMO_MODE=true) */}
+      <DemoBanner show={isDemoMode} />
 
       {/* Main Brand Header */}
       <header className="bg-navy-900 text-surface border-b border-navy-700 sticky top-0 z-40">

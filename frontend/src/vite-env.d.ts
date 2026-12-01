@@ -12,6 +12,8 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_FIRESTORE_EMULATOR_HOST?: string;
   readonly VITE_FIREBASE_FIRESTORE_EMULATOR_PORT?: string;
   readonly VITE_MAP_TILE_URL?: string;
+  readonly VITE_DEMO_MODE?: string;
+  readonly VITE_AI_PROXY_URL?: string;
 }
 
 interface ImportMeta {

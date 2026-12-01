@@ -1,21 +1,28 @@
 rules_version = '2';
 
 /**
- * ResQNet — Authoritative Firestore Security Rules (Step 3D.1)
- * 
- * Enforces authoritative security boundaries at the database level:
- * - Authenticated users can read their own profile document only.
- * - Authenticated users can create their own profile document only,
- *   strictly validated with role == 'citizen', exact schema fields,
- *   and strict server timestamps (createdAt == request.time && updatedAt == request.time).
- * - Client-side profile updates and deletions are strictly DENIED.
- * - Coordinator promotion is strictly an administrative action (outside client rules).
- * - All other collections and paths are strictly DENIED by default.
+ * ResQNet — Authoritative Firestore Security Rules (Step 3)
+ *
+ * Implements strict role-based access control, privacy protection,
+ * schema validation, and auditability for Bangladesh disaster relief.
+ *
+ * Architectural Invariants:
+ * 1. Strict zero PII leakage — Victim names, contact numbers, and medical details
+ *    never appear in public collections (public_cases, public_tracking, resources).
+ * 2. Fail-closed role authorization — Coordinators verified via authenticated UID
+ *    and matching /users/{uid} document with role == 'coordinator'.
+ * 3. Self-promotion strictly blocked — users/{uid} is immutable by clients.
+ * 4. Immutable identity & auditability — Case creation fields, audit logs, and
+ *    tracking tokens cannot be altered or deleted.
+ * 5. Status transition validation — Case lifecycle adheres to VALID_STATUS_TRANSITIONS.
+ * 6. Public projections (public_cases/{caseId}) require exact synchronization with
+ *    the corresponding private case using atomic writes.
  */
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
+    // ─── HELPER FUNCTIONS ──────────────────────────────────────────────────
+
     function isAuthenticated() {
       return request.auth != null;
     }
@@ -23,6 +30,18 @@ service cloud.firestore {
     function isOwner(uid) {
       return isAuthenticated() && request.auth.uid == uid;
     }
+
+    function isCoordinator() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'coordinator';
+    }
+
+    function isServerTimestamp(field) {
+      return field == request.time;
+    }
+
+    // ─── VALIDATION HELPERS: USERS ─────────────────────────────────────────
 
     function isValidNewCitizenProfile(uid) {
       let data = request.resource.data;
@@ -38,20 +57,397 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
-    // User profiles: users/{uid}
+    // ─── VALIDATION HELPERS: CASES ─────────────────────────────────────────
+
+    function isValidDisasterType(t) {
+      return t in ['flood', 'cyclone', 'storm', 'landslide', 'fire', 'building_collapse', 'medical', 'other'];
+    }
+
+    function isValidCaseStatus(s) {
+      return s in [
+        'SUBMITTED', 'UNDER_REVIEW', 'REVIEW_REQUIRED', 'VERIFIED',
+        'ASSIGNED', 'IN_PROGRESS', 'ASSISTANCE_DELIVERED', 'CLOSED',
+        'REOPENED', 'CANCELLED'
+      ];
+    }
+
+    function isValidPriority(p) {
+      return p in ['UNASSESSED', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+    }
+
+    function isValidVerification(v) {
+      return v in ['UNVERIFIED', 'PARTIALLY_VERIFIED', 'VERIFIED', 'FLAGGED'];
+    }
+
+    function isValidBDPhone(phone) {
+      // 11 digits starting with 01[3-9]
+      return phone is string && phone.matches('^01[3-9][0-9]{8}$');
+    }
+
+    function isValidLocation(loc) {
+      return loc is map
+        && (loc.lat == null || (loc.lat is number && loc.lat >= 20.0 && loc.lat <= 27.0))
+        && (loc.lng == null || (loc.lng is number && loc.lng >= 88.0 && loc.lng <= 93.0))
+        && (loc.geohash == null || loc.geohash is string)
+        && loc.source in ['GPS', 'MAP_PIN', 'ADDRESS_ONLY']
+        && loc.division is string
+        && loc.district is string
+        && loc.upazila is string
+        && loc.union is string
+        && loc.address_text is string
+        && loc.landmark is string;
+    }
+
+    function isValidPeopleAffected(pa) {
+      return pa is map
+        && (pa.total is int || pa.total == 'unknown')
+        && (pa.total != 'unknown' ? pa.total >= 0 : true)
+        && pa.children is int && pa.children >= 0
+        && pa.elderly is int && pa.elderly >= 0
+        && pa.disabled is int && pa.disabled >= 0
+        && pa.medical_details is string;
+    }
+
+    function isValidContact(c) {
+      return c is map
+        && c.name is string
+        && (c.phone == '' || isValidBDPhone(c.phone))
+        && c.alternate_contact is string;
+    }
+
+    function isValidNewCase(caseId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'id', 'reference', 'clientSubmissionId', 'trackingToken',
+          'disasterType', 'originalMessage', 'status', 'priority',
+          'priorityOrigin', 'priorityReason', 'verification', 'location',
+          'peopleAffected', 'helpNeeded', 'contact', 'reporterUid',
+          'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'reference', 'clientSubmissionId', 'trackingToken',
+          'disasterType', 'originalMessage', 'status', 'priority',
+          'priorityOrigin', 'priorityReason', 'verification', 'location',
+          'peopleAffected', 'helpNeeded', 'contact', 'reporterUid',
+          'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.id == caseId
+        && data.reference is string && data.reference.size() >= 8
+        && data.clientSubmissionId is string && data.clientSubmissionId.size() > 0
+        && data.trackingToken is string && data.trackingToken.matches('^[A-Za-z0-9]{24}$')
+        && isValidDisasterType(data.disasterType)
+        && data.originalMessage is string
+        && data.status == 'SUBMITTED'
+        && data.priority == 'UNASSESSED'
+        && data.priorityOrigin == 'SYSTEM'
+        && data.priorityReason is string
+        && data.verification == 'UNVERIFIED'
+        && isValidLocation(data.location)
+        && isValidPeopleAffected(data.peopleAffected)
+        && data.helpNeeded is list
+        && isValidContact(data.contact)
+        && (data.reporterUid == null || (isAuthenticated() && data.reporterUid == request.auth.uid))
+        && data.isDemo is bool
+        && isServerTimestamp(data.createdAt)
+        && isServerTimestamp(data.updatedAt);
+    }
+
+    function isValidStatusTransition(fromStatus, toStatus) {
+      return (fromStatus == 'SUBMITTED' && toStatus in ['UNDER_REVIEW', 'REVIEW_REQUIRED', 'VERIFIED', 'CANCELLED'])
+        || (fromStatus == 'UNDER_REVIEW' && toStatus in ['REVIEW_REQUIRED', 'VERIFIED', 'CANCELLED'])
+        || (fromStatus == 'REVIEW_REQUIRED' && toStatus in ['VERIFIED', 'CANCELLED'])
+        || (fromStatus == 'VERIFIED' && toStatus in ['ASSIGNED', 'CANCELLED'])
+        || (fromStatus == 'ASSIGNED' && toStatus in ['IN_PROGRESS', 'VERIFIED', 'CANCELLED'])
+        || (fromStatus == 'IN_PROGRESS' && toStatus in ['ASSISTANCE_DELIVERED', 'ASSIGNED', 'CANCELLED'])
+        || (fromStatus == 'ASSISTANCE_DELIVERED' && toStatus in ['CLOSED', 'REOPENED'])
+        || (fromStatus == 'CLOSED' && toStatus in ['REOPENED'])
+        || (fromStatus == 'REOPENED' && toStatus in ['UNDER_REVIEW', 'VERIFIED', 'CANCELLED'])
+        || (fromStatus == 'CANCELLED' && toStatus in ['REOPENED']);
+    }
+
+    function isValidCaseUpdate() {
+      let before = resource.data;
+      let after = request.resource.data;
+
+      // Immutable identity, schema, and original content fields
+      return after.keys().hasAll(before.keys())
+        && after.keys().hasOnly(before.keys())
+        && after.id == before.id
+        && after.reference == before.reference
+        && after.clientSubmissionId == before.clientSubmissionId
+        && after.trackingToken == before.trackingToken
+        && after.reporterUid == before.reporterUid
+        && after.originalMessage == before.originalMessage
+        && after.disasterType == before.disasterType
+        && after.isDemo == before.isDemo
+        && after.createdAt == before.createdAt
+        && isServerTimestamp(after.updatedAt)
+        // Allowed transitions only
+        && (after.status == before.status || isValidStatusTransition(before.status, after.status))
+        // Valid enums and mandatory priority override reason
+        && isValidPriority(after.priority)
+        && isValidCaseStatus(after.status)
+        && isValidVerification(after.verification)
+        && after.priorityOrigin in ['SYSTEM', 'HUMAN']
+        && after.priorityReason is string
+        && (after.priority == before.priority || (after.priorityOrigin == 'HUMAN' && after.priorityReason.size() > 0));
+    }
+
+    function isValidInitialCaseEvent(caseId) {
+      let data = request.resource.data;
+      return !exists(/databases/$(database)/documents/cases/$(caseId))
+        && existsAfter(/databases/$(database)/documents/cases/$(caseId))
+        && data.keys().hasAll(['eventType', 'fromState', 'toState', 'actorId', 'actorRole', 'reason', 'timestamp'])
+        && data.keys().hasOnly(['eventType', 'fromState', 'toState', 'actorId', 'actorRole', 'reason', 'timestamp'])
+        && data.eventType == 'STATUS_CHANGE'
+        && data.fromState == ''
+        && data.toState == 'SUBMITTED'
+        && data.actorRole == 'citizen'
+        && (data.actorId == 'anonymous' || (isAuthenticated() && data.actorId == request.auth.uid))
+        && data.reason is string
+        && isServerTimestamp(data.timestamp);
+    }
+
+    function isValidCoordinatorCaseEvent() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['eventType', 'fromState', 'toState', 'actorId', 'actorRole', 'reason', 'timestamp'])
+        && data.keys().hasOnly(['eventType', 'fromState', 'toState', 'actorId', 'actorRole', 'reason', 'timestamp'])
+        && data.eventType in ['STATUS_CHANGE', 'PRIORITY_CHANGE', 'VERIFICATION_CHANGE']
+        && data.actorId == request.auth.uid
+        && data.reason is string
+        && isServerTimestamp(data.timestamp);
+    }
+
+    // ─── VALIDATION HELPERS: PUBLIC TRACKING ────────────────────────────────
+
+    function isValidPublicTracking(token) {
+      let data = request.resource.data;
+      return token is string
+        && token.matches('^[A-Za-z0-9]{24}$')
+        && data.keys().hasAll(['reference', 'status', 'disasterType', 'district', 'submittedAt', 'lastUpdatedAt', 'timeline'])
+        && data.keys().hasOnly(['reference', 'status', 'disasterType', 'district', 'submittedAt', 'lastUpdatedAt', 'timeline'])
+        && data.reference is string
+        && data.status == 'SUBMITTED'
+        && isValidDisasterType(data.disasterType)
+        && data.district is string
+        && isServerTimestamp(data.submittedAt)
+        && isServerTimestamp(data.lastUpdatedAt)
+        && data.timeline is list;
+    }
+
+    // ─── VALIDATION HELPERS: PUBLIC CASES (PROJECTION) ──────────────────────
+
+    function isValidPublicCase(caseId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'id', 'reference', 'disasterType', 'status', 'priority',
+          'verification', 'lat', 'lng', 'district', 'division',
+          'peopleAffectedCount', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'reference', 'disasterType', 'status', 'priority',
+          'verification', 'lat', 'lng', 'district', 'division',
+          'peopleAffectedCount', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.id == caseId
+        && data.reference is string
+        && isValidDisasterType(data.disasterType)
+        && (isCoordinator() || (data.status == 'SUBMITTED' && data.priority == 'UNASSESSED' && data.verification == 'UNVERIFIED'))
+        && isValidCaseStatus(data.status)
+        && isValidPriority(data.priority)
+        && isValidVerification(data.verification)
+        && (data.lat == null || (data.lat is number && data.lat >= 20.0 && data.lat <= 27.0))
+        && (data.lng == null || (data.lng is number && data.lng >= 88.0 && data.lng <= 93.0))
+        && data.district is string
+        && data.division is string
+        && (data.peopleAffectedCount is int || data.peopleAffectedCount == 'unknown')
+        && data.isDemo is bool
+        && isServerTimestamp(data.createdAt)
+        && isServerTimestamp(data.updatedAt);
+    }
+
+    // ─── VALIDATION HELPERS: RESOURCES ─────────────────────────────────────
+
+    function isValidResourceCategory(c) {
+      return c in [
+        'rescue_boat', 'vehicle', 'ambulance', 'rescue_team', 'volunteer_group',
+        'food', 'water', 'medicine', 'medical_equipment', 'rescue_equipment',
+        'shelter', 'other'
+      ];
+    }
+
+    function isValidResourceStatus(s) {
+      return s in ['CONFIRMED', 'RECHECK', 'UNAVAILABLE', 'ASSIGNED'];
+    }
+
+    function isValidResource(resId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'quantityTotal', 'quantityCommitted',
+          'unit', 'status', 'location', 'lastConfirmedAt', 'lastConfirmedBy',
+          'responsibleOrgId', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'category', 'quantityTotal', 'quantityCommitted',
+          'unit', 'status', 'location', 'lastConfirmedAt', 'lastConfirmedBy',
+          'responsibleOrgId', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.id == resId
+        && data.name is string && data.name.size() > 0
+        && isValidResourceCategory(data.category)
+        && data.quantityTotal is int && data.quantityTotal >= 0
+        && data.quantityCommitted is int && data.quantityCommitted >= 0
+        && data.quantityCommitted <= data.quantityTotal
+        && data.unit is string
+        && isValidResourceStatus(data.status)
+        && data.location is map
+        && data.location.lat is number && data.location.lng is number
+        && data.location.geohash is string
+        && data.location.operatingArea is string
+        && data.lastConfirmedBy is string
+        && data.responsibleOrgId is string
+        && data.isDemo is bool
+        && isServerTimestamp(data.createdAt)
+        && isServerTimestamp(data.updatedAt);
+    }
+
+    // ─── VALIDATION HELPERS: AUDIT LOGS ────────────────────────────────────
+
+    function isValidAuditLog(logId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'actorId', 'actorEmail', 'action', 'entityType', 'entityId',
+          'before', 'after', 'reason', 'timestamp'
+        ])
+        && data.keys().hasOnly([
+          'actorId', 'actorEmail', 'action', 'entityType', 'entityId',
+          'before', 'after', 'reason', 'timestamp'
+        ])
+        && data.actorId == request.auth.uid
+        && data.actorEmail is string
+        && data.action is string
+        && data.entityType is string
+        && data.entityId is string
+        && data.reason is string
+        && isServerTimestamp(data.timestamp);
+    }
+
+    // ─── COLLECTION RULES ──────────────────────────────────────────────────
+
+    // 1. Users collection: users/{uid}
     match /users/{uid} {
       // Authenticated users may read their own profile document only
       allow read: if isOwner(uid);
-
-      // Authenticated users may create their own profile with citizen role only
       allow create: if isOwner(uid) && isValidNewCitizenProfile(uid);
-
-      // Client-side updates and deletions are forbidden.
-      // Role modifications or promotions are reserved for administrative tools.
-      allow update, delete: if false;
+      allow update, delete: if false; // Self-promotion or role manipulation denied
     }
 
-    // Default deny-all policy for all other collections and documents
+    // 2. Private Emergency Cases: cases/{caseId}
+    match /cases/{caseId} {
+      // Citizen reads own case; coordinator reads all cases
+      allow read: if isCoordinator() || (isAuthenticated() && resource.data.reporterUid == request.auth.uid);
+
+      // Anyone (anonymous or citizen) can submit an emergency case with strict schema
+      allow create: if isValidNewCase(caseId);
+
+      // Only coordinators can update status/priority through valid transitions
+      allow update: if isCoordinator() && isValidCaseUpdate();
+
+      // Cases are immutable audit records; deletion is forbidden
+      allow delete: if false;
+
+      // Case status change events subcollection: cases/{caseId}/events/{eventId}
+      match /events/{eventId} {
+        allow read: if isCoordinator() || (isAuthenticated() && get(/databases/$(database)/documents/cases/$(caseId)).data.reporterUid == request.auth.uid);
+        allow create: if (isCoordinator() && isValidCoordinatorCaseEvent()) || isValidInitialCaseEvent(caseId);
+        allow update, delete: if false;
+      }
+    }
+
+    // 3. Sanitized Public Cases Projection: public_cases/{caseId}
+    // Zero PII: public read permitted for map and statistics
+    match /public_cases/{caseId} {
+      allow read: if true; // Public map and dashboard queries
+      allow create: if isValidPublicCase(caseId);
+      allow update: if isCoordinator()
+        && request.resource.data.keys().hasAll([
+          'id', 'reference', 'disasterType', 'status', 'priority',
+          'verification', 'lat', 'lng', 'district', 'division',
+          'peopleAffectedCount', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id', 'reference', 'disasterType', 'status', 'priority',
+          'verification', 'lat', 'lng', 'district', 'division',
+          'peopleAffectedCount', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.reference == resource.data.reference
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidCaseStatus(request.resource.data.status)
+        && isValidPriority(request.resource.data.priority)
+        && isValidVerification(request.resource.data.verification)
+        && isServerTimestamp(request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+
+    // 4. Public Unguessable Tracking: public_tracking/{trackingToken}
+    // Single document read with 24-char cryptographic token; listing denied
+    match /public_tracking/{trackingToken} {
+      allow get: if true;
+      allow list: if false; // Deny public enumerations
+      allow create: if isValidPublicTracking(trackingToken);
+      allow update: if isCoordinator()
+        && request.resource.data.keys().hasAll(['reference', 'status', 'disasterType', 'district', 'submittedAt', 'lastUpdatedAt', 'timeline'])
+        && request.resource.data.keys().hasOnly(['reference', 'status', 'disasterType', 'district', 'submittedAt', 'lastUpdatedAt', 'timeline'])
+        && request.resource.data.reference == resource.data.reference
+        && request.resource.data.disasterType == resource.data.disasterType
+        && request.resource.data.district == resource.data.district
+        && request.resource.data.submittedAt == resource.data.submittedAt
+        && isValidCaseStatus(request.resource.data.status)
+        && request.resource.data.timeline is list
+        && isServerTimestamp(request.resource.data.lastUpdatedAt);
+      allow delete: if false;
+    }
+
+    // 5. Disaster Relief Resources: resources/{resourceId}
+    match /resources/{resourceId} {
+      // Public users and citizens may view resource inventory
+      allow read: if true;
+
+      // Only coordinators can create, update, or delete resource records
+      allow create: if isCoordinator() && isValidResource(resourceId);
+      allow update: if isCoordinator()
+        && request.resource.data.keys().hasAll([
+          'id', 'name', 'category', 'quantityTotal', 'quantityCommitted',
+          'unit', 'status', 'location', 'lastConfirmedAt', 'lastConfirmedBy',
+          'responsibleOrgId', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id', 'name', 'category', 'quantityTotal', 'quantityCommitted',
+          'unit', 'status', 'location', 'lastConfirmedAt', 'lastConfirmedBy',
+          'responsibleOrgId', 'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidResourceCategory(request.resource.data.category)
+        && isValidResourceStatus(request.resource.data.status)
+        && isServerTimestamp(request.resource.data.updatedAt)
+        && request.resource.data.quantityTotal is int
+        && request.resource.data.quantityCommitted is int
+        && request.resource.data.quantityCommitted >= 0
+        && request.resource.data.quantityTotal >= 0
+        && request.resource.data.quantityCommitted <= request.resource.data.quantityTotal;
+      allow delete: if isCoordinator();
+    }
+
+    // 6. Append-only Audit Logs: audit_logs/{logId}
+    match /audit_logs/{logId} {
+      allow read: if isCoordinator();
+      allow create: if isCoordinator() && isValidAuditLog(logId);
+      allow update, delete: if false; // Append-only immutable log
+    }
+
+    // 7. Default Deny-All for any unspecified collection or document
     match /{document=**} {
       allow read, write: if false;
     }

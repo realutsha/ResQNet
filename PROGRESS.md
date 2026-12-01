@@ -23,6 +23,7 @@
 - [x] Showcase Step 3C: Role Management & Protected Routes (Completed)
 - [x] Showcase Step 3D: Security Rules & Authorization (Completed)
 - [x] Showcase Step 3D.1: Security Rules Correction & Final Review (Completed)
+- [x] Live Firebase Step 1: Clean Wiring & Services Layer (Completed)
 - [ ] P1 Design system + styleguide (STOP for human review)
 - [ ] P2 Firebase Auth, staff roles, and profile provisioning
 - [ ] P3 Firestore schema and Security Rules test suite

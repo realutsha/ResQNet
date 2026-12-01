@@ -10,76 +10,80 @@ import {
   AlertCircle,
   ArrowRight,
 } from "lucide-react";
-import { demoDataService } from "../shared/services/demoDataService";
-import { EmergencyCase, CaseStatus } from "../shared/types/demo";
-import { PriorityBadge, StatusBadge } from "../components/StatusBadge";
-import { toBanglaDigits } from "../shared/i18n";
+import { caseService } from "../shared/services/caseService";
+import { PublicTrackingDoc, CaseStatus } from "../shared/types/case";
+import { StatusBadge } from "../components/StatusBadge";
 
 const TIMELINE_STAGES: CaseStatus[] = [
   "SUBMITTED",
   "UNDER_REVIEW",
   "VERIFIED",
   "IN_PROGRESS",
-  "RESOLVED",
+  "CLOSED",
 ];
 
 export const TrackCasePage: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialId = searchParams.get("id") || "";
+  const initialToken = searchParams.get("token") || searchParams.get("id") || "";
 
-  const [inputTrackingId, setInputTrackingId] = useState(initialId);
-  const [searchedCase, setSearchedCase] = useState<EmergencyCase | null>(null);
+  const [inputToken, setInputToken] = useState(initialToken);
+  const [searchedRecord, setSearchedRecord] = useState<PublicTrackingDoc | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   const performSearch = useCallback(
-    (code: string) => {
-      const clean = code.trim().toUpperCase();
-      if (!clean) {
-        setSearchedCase(null);
+    async (tokenToSearch: string) => {
+      const cleanToken = tokenToSearch.trim();
+      if (!cleanToken) {
+        setSearchedRecord(null);
         setHasSearched(false);
+        setSearchError(null);
         return;
       }
+
+      setLoading(true);
       setHasSearched(true);
-      const found = demoDataService.getCaseByTrackingId(clean);
-      setSearchedCase(found || null);
-      setSearchParams({ id: clean });
+      setSearchError(null);
+
+      try {
+        const found = await caseService.getPublicTracking(cleanToken);
+        setSearchedRecord(found);
+        setSearchParams({ token: cleanToken });
+      } catch (err) {
+        console.error("[TrackCasePage] Search error:", err);
+        setSearchedRecord(null);
+        setSearchError(
+          err instanceof Error
+            ? err.message
+            : "Failed to retrieve public tracking record from Cloud Firestore."
+        );
+      } finally {
+        setLoading(false);
+      }
     },
     [setSearchParams]
   );
 
   useEffect(() => {
-    if (initialId) {
-      setInputTrackingId(initialId);
-      performSearch(initialId);
+    if (initialToken) {
+      setInputToken(initialToken);
+      performSearch(initialToken);
     }
-  }, [initialId, performSearch]);
-
-  useEffect(() => {
-    const handleReset = () => {
-      if (inputTrackingId) {
-        performSearch(inputTrackingId);
-      }
-    };
-    window.addEventListener("resqnet-demo-reset", handleReset);
-    return () => window.removeEventListener("resqnet-demo-reset", handleReset);
-  }, [inputTrackingId, performSearch]);
+  }, [initialToken, performSearch]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    performSearch(inputTrackingId);
+    performSearch(inputToken);
   };
 
-  const sampleCodes = ["RQ-7K3M9X", "RQ-4D8N2Y", "RQ-9P1W6V", "RQ-3B5E8K"];
-
-  const formatDigits = (val: number | string) => toBanglaDigits(val, i18n.language);
-
-  // Determine stage index
+  // Determine stage progression
   const getStageStatus = (stage: CaseStatus, currentStatus: CaseStatus) => {
     const stageIdx = TIMELINE_STAGES.indexOf(stage);
     const currentIdx = TIMELINE_STAGES.indexOf(currentStatus);
 
-    if (currentStatus === "REJECTED") {
+    if (currentStatus === "CANCELLED") {
       return stage === "SUBMITTED" ? "completed" : "unreached";
     }
 
@@ -101,7 +105,7 @@ export const TrackCasePage: React.FC = () => {
       </div>
 
       {/* Tracking Input Card */}
-      <div className="bg-surface border border-border p-4 sm:p-5 rounded-panel space-y-3">
+      <div className="bg-surface border border-border p-4 sm:p-5 rounded-[6px] space-y-3">
         <form onSubmit={handleSubmit} className="flex gap-2">
           <div className="relative flex-1">
             <Search
@@ -110,40 +114,31 @@ export const TrackCasePage: React.FC = () => {
             />
             <input
               type="text"
-              value={inputTrackingId}
-              onChange={(e) => setInputTrackingId(e.target.value.toUpperCase())}
-              placeholder={t("track.inputPlaceholder")}
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm font-mono uppercase bg-bg border border-border rounded text-ink font-semibold tracking-wider focus:border-navy-900"
+              value={inputToken}
+              onChange={(e) => setInputToken(e.target.value)}
+              placeholder="Enter your 24-character tracking token..."
+              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm font-mono bg-bg border border-border rounded text-ink font-semibold tracking-wider focus:border-navy-900"
             />
           </div>
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 bg-navy-900 text-surface px-4 py-2 rounded text-xs sm:text-sm font-semibold hover:bg-navy-700 transition"
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 bg-navy-900 text-surface px-4 py-2 rounded text-xs sm:text-sm font-semibold hover:bg-navy-700 transition disabled:opacity-50"
           >
-            <span>{t("track.button")}</span>
+            {loading ? (
+              <div className="w-4 h-4 border-2 border-surface border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <span>{t("track.button")}</span>
+            )}
           </button>
         </form>
 
-        {/* Sample Codes for Showcase Evaluators */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
-          <span className="text-[11px] font-medium">{t("track.samplePrompt")}</span>
-          {sampleCodes.map((code) => (
-            <button
-              key={code}
-              type="button"
-              onClick={() => {
-                setInputTrackingId(code);
-                performSearch(code);
-              }}
-              className="font-mono text-[11px] bg-navy-100 hover:bg-navy-700 hover:text-surface text-navy-900 px-2 py-0.5 rounded transition font-semibold"
-            >
-              {code}
-            </button>
-          ))}
-        </div>
+        <p className="text-[11px] text-ink-faint">
+          Enter the secure 24-character token provided when your emergency report was submitted.
+        </p>
       </div>
 
-      {/* Privacy Notice Banner */}
+      {/* Privacy Notice Banner — Non-negotiable Invariant: Zero PII Exposed */}
       <div className="bg-surface border border-border p-3.5 rounded flex items-start gap-2.5 text-xs text-ink-muted">
         <Shield size={16} className="text-navy-700 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
@@ -151,11 +146,19 @@ export const TrackCasePage: React.FC = () => {
         </p>
       </div>
 
+      {/* Search Error Notice */}
+      {searchError && (
+        <div className="bg-critical/10 border border-critical/30 p-3.5 rounded flex items-start gap-2.5 text-xs text-critical">
+          <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <span>{searchError}</span>
+        </div>
+      )}
+
       {/* Results Section */}
-      {hasSearched && (
+      {hasSearched && !loading && (
         <>
-          {searchedCase ? (
-            <div className="bg-surface border border-border rounded-panel overflow-hidden space-y-6 p-5 sm:p-6">
+          {searchedRecord ? (
+            <div className="bg-surface border border-border rounded-[6px] overflow-hidden space-y-6 p-5 sm:p-6">
               {/* Overview Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
                 <div>
@@ -164,40 +167,39 @@ export const TrackCasePage: React.FC = () => {
                   </span>
                   <div className="flex items-center gap-3 mt-1">
                     <span className="font-mono font-bold text-xl text-navy-900">
-                      {searchedCase.trackingId}
+                      {searchedRecord.reference}
                     </span>
-                    <PriorityBadge priority={searchedCase.priority} />
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <StatusBadge status={searchedCase.status} />
+                  <StatusBadge status={searchedRecord.status} />
                 </div>
               </div>
 
-              {/* Sanitized Public Details (No PII) */}
+              {/* Sanitized Public Details (Zero PII - Name, Phone, Medical Details strictly omitted) */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                 <div>
                   <span className="text-ink-faint block">{t("reports.colCategory")}</span>
                   <span className="font-semibold text-ink mt-0.5 block">
-                    {t(`category.${searchedCase.category}`)}
+                    {t(`category.${searchedRecord.disasterType}`, searchedRecord.disasterType)}
                   </span>
                 </div>
                 <div>
                   <span className="text-ink-faint block">{t("reports.colLocation")}</span>
                   <span className="font-semibold text-ink mt-0.5 flex items-center gap-1">
                     <MapPin size={12} className="text-ink-faint" />
-                    <span>{searchedCase.locationName}</span>
+                    <span>{searchedRecord.district || "Bangladesh"}</span>
                   </span>
                 </div>
                 <div>
-                  <span className="text-ink-faint block">{t("reports.colAffected")}</span>
-                  <span className="font-semibold font-mono text-ink mt-0.5 block tabular-nums">
-                    {formatDigits(searchedCase.peopleAffected)}
+                  <span className="text-ink-faint block">Current Status</span>
+                  <span className="font-semibold text-navy-900 mt-0.5 block">
+                    {searchedRecord.status}
                   </span>
                 </div>
               </div>
 
-              {/* Timeline Progress */}
+              {/* Public Timeline Progress */}
               <div className="pt-2 border-t border-border space-y-4">
                 <h2 className="text-xs font-bold text-navy-900 uppercase tracking-wider">
                   {t("track.timelineTitle")}
@@ -205,8 +207,8 @@ export const TrackCasePage: React.FC = () => {
 
                 <div className="space-y-4">
                   {TIMELINE_STAGES.map((stage, idx) => {
-                    const stageState = getStageStatus(stage, searchedCase.status);
-                    const matchingHistory = searchedCase.statusHistory.find(
+                    const stageState = getStageStatus(stage, searchedRecord.status);
+                    const matchingHistory = searchedRecord.timeline?.find(
                       (h) => h.status === stage
                     );
 
@@ -252,22 +254,21 @@ export const TrackCasePage: React.FC = () => {
                                   : "text-ink-faint"
                               }`}
                             >
-                              {t(`status.${stage}`)}
+                              {t(`status.${stage}`, stage)}
                             </span>
-                            {matchingHistory && (
+                            {matchingHistory?.timestamp && (
                               <span className="text-[10px] font-mono text-ink-faint">
-                                {new Date(matchingHistory.timestamp).toLocaleTimeString([], {
+                                {new Date(
+                                  matchingHistory.timestamp.toMillis()
+                                ).toLocaleString([], {
+                                  month: "short",
+                                  day: "numeric",
                                   hour: "2-digit",
                                   minute: "2-digit",
                                 })}
                               </span>
                             )}
                           </div>
-                          {matchingHistory?.note && (
-                            <p className="text-ink-muted text-[11px] mt-0.5">
-                              {matchingHistory.note}
-                            </p>
-                          )}
                         </div>
                       </div>
                     );
@@ -278,7 +279,10 @@ export const TrackCasePage: React.FC = () => {
               {/* Footer Timestamp */}
               <div className="pt-3 border-t border-border flex items-center justify-between text-[11px] text-ink-faint">
                 <span>
-                  {t("track.lastUpdated")}: {new Date(searchedCase.updatedAt).toLocaleString()}
+                  {t("track.lastUpdated")}:{" "}
+                  {searchedRecord.lastUpdatedAt
+                    ? new Date(searchedRecord.lastUpdatedAt.toMillis()).toLocaleString()
+                    : "Recent"}
                 </span>
                 <Link to="/map" className="text-navy-700 hover:text-navy-900 underline flex items-center gap-1">
                   <span>View on Incident Map</span>
@@ -287,7 +291,7 @@ export const TrackCasePage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="bg-surface border border-border p-8 rounded-panel text-center space-y-3">
+            <div className="bg-surface border border-border p-8 rounded-[6px] text-center space-y-3">
               <div className="w-10 h-10 bg-warning/20 text-warning rounded-full flex items-center justify-center mx-auto">
                 <AlertCircle size={22} />
               </div>

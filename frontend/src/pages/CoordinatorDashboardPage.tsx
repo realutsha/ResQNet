@@ -13,90 +13,143 @@ import {
   Map,
   Package,
   ArrowRight,
-  Database,
   Search,
 } from "lucide-react";
-import { demoDataService } from "../shared/services/demoDataService";
-import { EmergencyCase, CaseStatus, PriorityLevel } from "../shared/types/demo";
+import { dashboardService, DashboardStats } from "../shared/services/dashboardService";
+import { caseService } from "../shared/services/caseService";
+import { FirestoreCase, CaseStatus, StaffRole } from "../shared/types/case";
 import { PriorityBadge, StatusBadge } from "../components/StatusBadge";
+import { AiAdvisoryPanel } from "../components/AiAdvisoryPanel";
 import { toBanglaDigits } from "../shared/i18n";
+import { useAuth } from "../shared/contexts/useAuth";
+import { isDemoModeEnabled } from "../shared/api/firebase";
+
+const INITIAL_STATS: DashboardStats = {
+  total: 0,
+  active: 0,
+  critical: 0,
+  resolved: 0,
+  pendingVerification: 0,
+  inProgress: 0,
+  underReview: 0,
+  submitted: 0,
+  availableResources: 0,
+  totalResources: 0,
+  recheckResources: 0,
+};
 
 export const CoordinatorDashboardPage: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const [cases, setCases] = useState<EmergencyCase[]>([]);
+  const { user, isCoordinator } = useAuth();
+  const [stats, setStats] = useState<DashboardStats>(INITIAL_STATS);
+  const [cases, setCases] = useState<FirestoreCase[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
-
-  const loadData = () => {
-    setCases(demoDataService.getCases());
-  };
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadData();
-    const handleReset = () => loadData();
-    window.addEventListener("resqnet-demo-reset", handleReset);
-    return () => window.removeEventListener("resqnet-demo-reset", handleReset);
+    setLoading(true);
+    setLoadError(null);
+
+    const unsubStats = dashboardService.subscribeToDashboardStats(
+      (newStats) => {
+        setStats(newStats);
+        setLoading(false);
+      },
+      (err) => {
+        setLoadError(err.message || "Failed to load dashboard statistics");
+        setLoading(false);
+      }
+    );
+
+    const unsubCases = caseService.subscribeToCases(
+      (snapshot) => {
+        const loaded: FirestoreCase[] = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<FirestoreCase, "id">),
+        }));
+        setCases(loaded);
+      },
+      { limit: 50 },
+      (err) => {
+        setLoadError(err.message || "Failed to load emergency cases");
+      }
+    );
+
+    return () => {
+      unsubStats();
+      unsubCases();
+    };
   }, []);
 
-  const stats = demoDataService.getStats();
   const formatDigits = (val: number | string) => toBanglaDigits(val, i18n.language);
 
-  // Status breakdown
-  const statusCounts: Record<CaseStatus, number> = {
-    SUBMITTED: cases.filter((c) => c.status === "SUBMITTED").length,
-    UNDER_REVIEW: cases.filter((c) => c.status === "UNDER_REVIEW").length,
-    VERIFIED: cases.filter((c) => c.status === "VERIFIED").length,
-    IN_PROGRESS: cases.filter((c) => c.status === "IN_PROGRESS").length,
-    RESOLVED: cases.filter((c) => c.status === "RESOLVED").length,
-    REJECTED: cases.filter((c) => c.status === "REJECTED").length,
-  };
+  // Urgent triage cases (Critical or High, not yet delivered or closed)
+  const urgentCases = cases
+    .filter(
+      (c) =>
+        (c.priority === "CRITICAL" || c.priority === "HIGH") &&
+        c.status !== "ASSISTANCE_DELIVERED" &&
+        c.status !== "CLOSED" &&
+        c.status !== "CANCELLED"
+    )
+    .slice(0, 5);
 
-  // Priority breakdown
-  const priorityCounts: Record<PriorityLevel, number> = {
+  const priorityCounts = {
     CRITICAL: cases.filter((c) => c.priority === "CRITICAL").length,
     HIGH: cases.filter((c) => c.priority === "HIGH").length,
     MEDIUM: cases.filter((c) => c.priority === "MEDIUM").length,
     LOW: cases.filter((c) => c.priority === "LOW").length,
   };
 
-  // Urgent triage cases (Critical or High, and not yet resolved/rejected)
-  const urgentCases = cases
-    .filter(
-      (c) =>
-        (c.priority === "CRITICAL" || c.priority === "HIGH") &&
-        c.status !== "RESOLVED" &&
-        c.status !== "REJECTED"
-    )
-    .slice(0, 5);
+  const statusCounts = {
+    SUBMITTED: cases.filter((c) => c.status === "SUBMITTED").length,
+    UNDER_REVIEW: cases.filter((c) => c.status === "UNDER_REVIEW").length,
+    VERIFIED: cases.filter((c) => c.status === "VERIFIED").length,
+    IN_PROGRESS: cases.filter((c) => c.status === "IN_PROGRESS").length,
+    ASSISTANCE_DELIVERED: cases.filter((c) => c.status === "ASSISTANCE_DELIVERED").length,
+    CLOSED: cases.filter((c) => c.status === "CLOSED").length,
+  };
 
-  const handleQuickStatusUpdate = (caseId: string, newStatus: CaseStatus) => {
-    const updated = demoDataService.updateCaseStatus(
-      caseId,
-      newStatus,
-      undefined,
-      `Coordinator triaged status to ${newStatus}`
-    );
-    if (updated) {
-      loadData();
-      setActionMessage(`${updated.trackingId}: ${t(`status.${newStatus}`)}`);
+  const handleQuickStatusUpdate = async (caseId: string, reference: string, newStatus: CaseStatus) => {
+    if (!user || !isCoordinator) return;
+    setActionError(null);
+    try {
+      await caseService.updateCaseStatus(
+        caseId,
+        newStatus,
+        user.uid,
+        "COORDINATOR" as StaffRole,
+        `Coordinator triaged status to ${newStatus}`
+      );
+      setActionMessage(`${reference}: ${t(`status.${newStatus}`)}`);
       setTimeout(() => setActionMessage(null), 3000);
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      setActionError(errObj.message || "Failed to triage case");
+      setTimeout(() => setActionError(null), 4000);
     }
   };
 
+  const isDemoMode = isDemoModeEnabled();
+
   return (
     <div className="space-y-6">
-      {/* Coordinator Demo Safety Notice */}
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded p-4 text-xs text-amber-900 flex items-start gap-3">
-        <Database size={16} className="text-action-orange shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <p className="font-semibold text-action-orange">
-            {t("coordinator.demoNotice")}
-          </p>
-          <p className="text-ink-muted">
-            {t("status.offline")} • {t("auth.demoNotice")}
-          </p>
+      {/* Coordinator Demo Safety Notice (only rendered when VITE_DEMO_MODE=true) */}
+      {isDemoMode && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded p-4 text-xs text-amber-900 flex items-start gap-3">
+          <Shield size={16} className="text-action-orange shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-semibold text-action-orange">
+              {t("coordinator.demoNotice")}
+            </p>
+            <p className="text-ink-muted">
+              {t("status.offline")} • {t("auth.demoNotice")}
+            </p>
+          </div>
         </div>
-      </div>
-
+      )}
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border pb-4">
         <div>
@@ -137,7 +190,21 @@ export const CoordinatorDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Feedback Toast */}
+      {/* Error / Feedback Banners */}
+      {loadError && (
+        <div className="bg-critical/10 border border-critical/30 rounded p-4 text-xs text-critical flex items-center gap-2">
+          <AlertTriangle size={16} />
+          <span>{loadError}</span>
+        </div>
+      )}
+
+      {actionError && (
+        <div className="bg-critical/10 border border-critical/30 rounded p-3 text-xs text-critical flex items-center gap-2">
+          <AlertTriangle size={14} />
+          <span>{actionError}</span>
+        </div>
+      )}
+
       {actionMessage && (
         <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 px-4 py-2 rounded text-xs font-medium flex items-center justify-between">
           <span>{actionMessage}</span>
@@ -151,7 +218,7 @@ export const CoordinatorDashboardPage: React.FC = () => {
             {t("dashboard.stats.total")}
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-bold font-mono text-navy-900 tabular-nums">
-            {formatDigits(stats.total)}
+            {loading ? "..." : formatDigits(stats.total)}
           </div>
         </div>
 
@@ -161,7 +228,7 @@ export const CoordinatorDashboardPage: React.FC = () => {
             <span>{t("dashboard.stats.critical")}</span>
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-bold font-mono text-critical tabular-nums">
-            {formatDigits(stats.critical)}
+            {loading ? "..." : formatDigits(stats.critical)}
           </div>
         </div>
 
@@ -171,7 +238,7 @@ export const CoordinatorDashboardPage: React.FC = () => {
             <span>{t("dashboard.stats.inProgress")}</span>
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-bold font-mono text-action-orange tabular-nums">
-            {formatDigits(stats.inProgress)}
+            {loading ? "..." : formatDigits(stats.active)}
           </div>
         </div>
 
@@ -181,7 +248,7 @@ export const CoordinatorDashboardPage: React.FC = () => {
             <span>{t("dashboard.stats.resolved")}</span>
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-bold font-mono text-emerald-700 tabular-nums">
-            {formatDigits(stats.resolved)}
+            {loading ? "..." : formatDigits(stats.resolved)}
           </div>
         </div>
       </div>
@@ -254,15 +321,15 @@ export const CoordinatorDashboardPage: React.FC = () => {
               </span>
             </div>
             <div className="border border-border rounded p-3 flex items-center justify-between">
-              <StatusBadge status="RESOLVED" />
+              <StatusBadge status="ASSISTANCE_DELIVERED" />
               <span className="font-mono font-bold text-sm text-emerald-700">
-                {formatDigits(statusCounts.RESOLVED)}
+                {formatDigits(statusCounts.ASSISTANCE_DELIVERED)}
               </span>
             </div>
             <div className="border border-border rounded p-3 flex items-center justify-between">
-              <StatusBadge status="REJECTED" />
+              <StatusBadge status="CLOSED" />
               <span className="font-mono font-bold text-sm text-ink-muted">
-                {formatDigits(statusCounts.REJECTED)}
+                {formatDigits(statusCounts.CLOSED)}
               </span>
             </div>
           </div>
@@ -301,7 +368,7 @@ export const CoordinatorDashboardPage: React.FC = () => {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-navy-900 text-xs">
-                      {c.trackingId}
+                      {c.reference}
                     </span>
                     <PriorityBadge priority={c.priority} />
                     <StatusBadge status={c.status} />
@@ -309,33 +376,42 @@ export const CoordinatorDashboardPage: React.FC = () => {
                   <div className="flex items-center gap-3 text-ink-muted">
                     <span className="flex items-center gap-1">
                       <MapPin size={12} />
-                      <span>{c.locationName}</span>
+                      <span>{c.location.address_text || (c.location.lat != null && c.location.lng != null ? `${c.location.lat.toFixed(4)}, ${c.location.lng.toFixed(4)}` : "—")}</span>
                     </span>
                     <span className="flex items-center gap-1">
                       <Users size={12} />
                       <span>
-                        {formatDigits(c.peopleAffected)} {t("reports.colAffected")}
+                        {formatDigits(c.peopleAffected?.total === "unknown" ? "—" : (c.peopleAffected?.total ?? 0))} {t("reports.colAffected")}
                       </span>
                     </span>
                   </div>
-                  <p className="text-ink line-clamp-1">{c.description}</p>
+                  <p className="text-ink line-clamp-1">{c.originalMessage || "—"}</p>
+                  {isCoordinator && (
+                    <div className="pt-2">
+                      <AiAdvisoryPanel
+                        caseItem={c}
+                        user={user}
+                        isCoordinator={isCoordinator}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Quick Coordinator Triage Buttons */}
                 <div className="flex items-center gap-2 shrink-0">
-                  {c.status !== "VERIFIED" && c.status !== "IN_PROGRESS" && (
+                  {isCoordinator && c.status !== "VERIFIED" && c.status !== "IN_PROGRESS" && (
                     <button
                       type="button"
-                      onClick={() => handleQuickStatusUpdate(c.id, "VERIFIED")}
+                      onClick={() => handleQuickStatusUpdate(c.id, c.reference, "VERIFIED")}
                       className="px-2.5 py-1 bg-surface border border-border text-navy-900 rounded hover:bg-bg transition text-xs font-medium"
                     >
                       {t("status.VERIFIED")}
                     </button>
                   )}
-                  {c.status !== "IN_PROGRESS" && (
+                  {isCoordinator && c.status !== "IN_PROGRESS" && (
                     <button
                       type="button"
-                      onClick={() => handleQuickStatusUpdate(c.id, "IN_PROGRESS")}
+                      onClick={() => handleQuickStatusUpdate(c.id, c.reference, "IN_PROGRESS")}
                       className="px-2.5 py-1 bg-action-orange text-surface rounded hover:opacity-95 transition text-xs font-semibold"
                     >
                       {t("status.IN_PROGRESS")}

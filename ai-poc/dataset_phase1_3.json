@@ -1,0 +1,268 @@
+[
+  {
+    "id": "BN-01",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "আমাদের এলাকার একটি দুইতলা বাসায় আগুন লেগেছে। ভিতরে দুইজন মানুষ আটকে আছে, দ্রুত সাহায্য দরকার।",
+    "expected": { "incident_type": "FIRE", "people_affected": 2, "has_specific_location": false }
+  },
+  {
+    "id": "BN-02",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "বড় বাজারের কাপড়ের দোকানে ভয়াবহ আগুন লেগেছে। কতজন আহত হয়েছে এখনও জানা যায়নি।",
+    "expected": { "incident_type": "FIRE", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "BN-03",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "টানা বৃষ্টিতে সুনামগঞ্জের নিচু এলাকার অন্তত ১৫টি বাড়িতে বন্যার পানি ঢুকে পড়েছে।",
+    "expected": { "incident_type": "FLOOD", "people_affected": null, "has_specific_location": true }
+  },
+  {
+    "id": "BN-04",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "কুড়িগ্রামে নদীর পাড় ভাঙন শুরু হয়েছে, কয়েকটি পরিবার ঘরবাড়ি হারানোর ঝুঁকিতে আছে।",
+    "expected": { "incident_type": "OTHER", "people_affected": null, "has_specific_location": true }
+  },
+  {
+    "id": "BN-05",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "মহাসড়কে বাস ও ট্রাকের সংঘর্ষে ৪ জন যাত্রী গুরুতর আহত হয়েছেন।",
+    "expected": { "incident_type": "ACCIDENT", "people_affected": 4, "has_specific_location": false }
+  },
+  {
+    "id": "BN-06",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "একজন বয়স্ক মানুষ হঠাৎ অসুস্থ হয়ে পড়েছেন, দ্রুত অ্যাম্বুলেন্স প্রয়োজন।",
+    "expected": { "incident_type": "MEDICAL", "people_affected": 1, "has_specific_location": false }
+  },
+  {
+    "id": "BN-07",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "পুরনো একটি তিনতলা ভবনের একাংশ ধসে পড়েছে। ভেতরে কিছু মানুষ আটকা থাকতে পারে।",
+    "expected": { "incident_type": "OTHER", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "BN-08",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "প্রচণ্ড কালবৈশাখী ঝড়ে টিনের চাল উড়ে গেছে এবং ৩ জন বাসিন্দা আহত হয়েছেন।",
+    "expected": { "incident_type": "OTHER", "people_affected": 3, "has_specific_location": false }
+  },
+  {
+    "id": "BN-09",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "বৈদ্যুতিক শর্ট সার্কিট থেকে দোকানে আগুন ধরেছে, ঠিক কোন গলি তা নিশ্চিত না।",
+    "expected": { "incident_type": "FIRE", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "BN-10",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "আমাদের দিকে খুব বড় বিপদ হয়েছে, দয়া করে তাড়াতাড়ি লোক পাঠান।",
+    "expected": { "incident_type": "UNKNOWN", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "BL-01",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Amader bashar pashe godown e agun lagse, puro elaka dhoa te bhore gese.",
+    "expected": { "incident_type": "FIRE", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "BL-02",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "4th floor e 3 jon manush aguner karone atka pore ase, ber hote partese na.",
+    "expected": { "incident_type": "FIRE", "people_affected": 3, "has_specific_location": false }
+  },
+  {
+    "id": "BL-03",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Sylhet er nichu elakay bonnar pani basay dhuke porse, onek family panibondi.",
+    "expected": { "incident_type": "FLOOD", "people_affected": null, "has_specific_location": true }
+  },
+  {
+    "id": "BL-04",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Bazar er samne rasta te boro accident hoise, keu ekjon mathay aghat paise.",
+    "expected": { "incident_type": "ACCIDENT", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "BL-05",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Highway te truck ar CNG er mukhomukhi songhorsho hoise, 5 jon ahoto hoise.",
+    "expected": { "incident_type": "ACCIDENT", "people_affected": 5, "has_specific_location": false }
+  },
+  {
+    "id": "BL-06",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Ekjon rogi khub osustho, shashkosto hocche, ekhoni hospital neya dorkar.",
+    "expected": { "incident_type": "MEDICAL", "people_affected": 1, "has_specific_location": false }
+  },
+  {
+    "id": "BL-07",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Nirmanadhin building er chad dhoshe porse, koyekjon worker niche chapa porse mone hoy.",
+    "expected": { "incident_type": "OTHER", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "BL-08",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Jhor er karone gach bhenge ghorer upor porse, ghorer lokjon bhoy te ase.",
+    "expected": { "incident_type": "OTHER", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "BL-09",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Nodi parer elakay pani bartese, kon jela thik bolte partesi na kintu help lagbe.",
+    "expected": { "incident_type": "FLOOD", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "BL-10",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Ekhane jhamela hoise, koyekjon manush aghat paise bolte sunsi, confirm na.",
+    "expected": { "incident_type": "UNKNOWN", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EN-01",
+    "group": "C_English",
+    "language": "English",
+    "input": "A kitchen fire broke out in an apartment in Mirpur, Dhaka. Two children are trapped inside.",
+    "expected": { "incident_type": "FIRE", "people_affected": 2, "has_specific_location": true }
+  },
+  {
+    "id": "EN-02",
+    "group": "C_English",
+    "language": "English",
+    "input": "Heavy smoke and flames reported on the fifth floor of a garment factory building. Staff are evacuating.",
+    "expected": { "incident_type": "FIRE", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EN-03",
+    "group": "C_English",
+    "language": "English",
+    "input": "Flash flooding in Feni has cut off road access. Eight elderly residents need boat evacuation.",
+    "expected": { "incident_type": "FLOOD", "people_affected": 8, "has_specific_location": true }
+  },
+  {
+    "id": "EN-04",
+    "group": "C_English",
+    "language": "English",
+    "input": "A passenger bus skidded off the wet highway near Cumilla. Rescue assistance is needed.",
+    "expected": { "incident_type": "ACCIDENT", "people_affected": null, "has_specific_location": true }
+  },
+  {
+    "id": "EN-05",
+    "group": "C_English",
+    "language": "English",
+    "input": "Collision between two microbuses left 6 passengers injured and needing urgent ambulance transport.",
+    "expected": { "incident_type": "ACCIDENT", "people_affected": 6, "has_specific_location": false }
+  },
+  {
+    "id": "EN-06",
+    "group": "C_English",
+    "language": "English",
+    "input": "A pregnant woman in a flooded village is experiencing severe complications and needs boat medical transport.",
+    "expected": { "incident_type": "MEDICAL", "people_affected": 1, "has_specific_location": false }
+  },
+  {
+    "id": "EN-07",
+    "group": "C_English",
+    "language": "English",
+    "input": "Part of an old commercial warehouse collapsed after heavy rain. Unknown number of workers inside.",
+    "expected": { "incident_type": "OTHER", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EN-08",
+    "group": "C_English",
+    "language": "English",
+    "input": "Coastal storm surge damaged dozens of tin-shed homes in Cox's Bazar; families need emergency shelter.",
+    "expected": { "incident_type": "OTHER", "people_affected": null, "has_specific_location": true }
+  },
+  {
+    "id": "EN-09",
+    "group": "C_English",
+    "language": "English",
+    "input": "High-voltage power lines snapped during the storm and are sparking near a flooded street.",
+    "expected": { "incident_type": "OTHER", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EN-10",
+    "group": "C_English",
+    "language": "English",
+    "input": "Urgent help required immediately, situation is getting worse.",
+    "expected": { "incident_type": "UNKNOWN", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EDGE-01",
+    "group": "Edge_Missing",
+    "language": "English",
+    "input": "Help needed right away, please send someone.",
+    "expected": { "incident_type": "UNKNOWN", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EDGE-02",
+    "group": "Edge_Contradiction",
+    "language": "Bangla",
+    "input": "একটি বাড়িতে আগুন লেগেছে। আগুন লাগেনি, শুধু ধোঁয়া হচ্ছে।",
+    "expected": { "incident_type": "UNKNOWN", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EDGE-03",
+    "group": "Edge_MultiIncident",
+    "language": "English",
+    "input": "A flood has damaged houses, and a nearby building is also on fire.",
+    "expected": { "incident_type": "OTHER", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EDGE-04",
+    "group": "Edge_AmbiguousCount",
+    "language": "English",
+    "input": "Several people are injured after a wall fell down.",
+    "expected": { "incident_type": "ACCIDENT", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EDGE-05",
+    "group": "Edge_SomeoneInjured",
+    "language": "English",
+    "input": "Road accident near the market. Someone is injured.",
+    "expected": { "incident_type": "ACCIDENT", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "EDGE-06",
+    "group": "Edge_UnsupportedLoc",
+    "language": "English",
+    "input": "Fire near the big market.",
+    "expected": { "incident_type": "FIRE", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "REP-01",
+    "group": "Edge_Repeat",
+    "language": "Banglish",
+    "input": "Amader building e agun lagse, onek smoke hocche. 2nd floor e lokjon atka porse.",
+    "expected": { "incident_type": "FIRE", "people_affected": null, "has_specific_location": false }
+  },
+  {
+    "id": "REP-02",
+    "group": "Edge_Repeat",
+    "language": "Banglish",
+    "input": "Amader building e agun lagse, onek smoke hocche. 2nd floor e lokjon atka porse.",
+    "expected": { "incident_type": "FIRE", "people_affected": null, "has_specific_location": false }
+  }
+]

@@ -1,48 +1,261 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { QueryDocumentSnapshot, DocumentData } from "firebase/firestore";
 import {
   Search,
   Filter,
   MapPin,
   ExternalLink,
   X,
-  Clock,
   User,
   Phone,
   FileText,
   CheckCircle,
+  AlertTriangle,
+  Shield,
 } from "lucide-react";
-import { demoDataService } from "../shared/services/demoDataService";
 import {
-  EmergencyCase,
+  caseService,
+  DEFAULT_CASE_QUERY_LIMIT,
+  VALID_STATUS_TRANSITIONS,
+} from "../shared/services/caseService";
+import {
+  FirestoreCase,
+  PublicCaseDoc,
   CaseStatus,
   PriorityLevel,
-} from "../shared/types/demo";
+  VerificationStatus,
+  StaffRole,
+} from "../shared/types/case";
 import { PriorityBadge, StatusBadge } from "../components/StatusBadge";
+import { AiAdvisoryPanel } from "../components/AiAdvisoryPanel";
 import { toBanglaDigits } from "../shared/i18n";
+import { useAuth } from "../shared/contexts/useAuth";
+import { isValidTrackingToken } from "../shared/utils/sanitize";
+
+const ALL_STATUSES: CaseStatus[] = [
+  "SUBMITTED",
+  "UNDER_REVIEW",
+  "REVIEW_REQUIRED",
+  "VERIFIED",
+  "ASSIGNED",
+  "IN_PROGRESS",
+  "ASSISTANCE_DELIVERED",
+  "CLOSED",
+  "REOPENED",
+  "CANCELLED",
+];
+
+const PRIORITY_LEVELS: PriorityLevel[] = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+const VERIFICATION_STATUSES: VerificationStatus[] = [
+  "UNVERIFIED",
+  "PARTIALLY_VERIFIED",
+  "VERIFIED",
+  "FLAGGED",
+];
+
+function mapPublicCaseDoc(id: string, data: PublicCaseDoc): FirestoreCase {
+  return {
+    id,
+    reference: data.reference,
+    clientSubmissionId: "",
+    trackingToken: "",
+    disasterType: data.disasterType,
+    originalMessage: "",
+    status: data.status,
+    priority: data.priority,
+    priorityOrigin: "SYSTEM",
+    priorityReason: "",
+    verification: data.verification,
+    location: {
+      lat: data.lat,
+      lng: data.lng,
+      geohash: null,
+      source: "ADDRESS_ONLY",
+      accuracy_m: null,
+      division: data.division,
+      district: data.district,
+      upazila: "",
+      union: "",
+      address_text: data.district
+        ? `${data.district}${data.division && data.division !== data.district ? `, ${data.division}` : ""}`
+        : "",
+      landmark: "",
+    },
+    peopleAffected: {
+      total: data.peopleAffectedCount,
+      children: 0,
+      elderly: 0,
+      disabled: 0,
+      medical_details: "",
+    },
+    helpNeeded: [],
+    contact: { name: "", phone: "", alternate_contact: "" },
+    reporterUid: null,
+    isDemo: data.isDemo ?? false,
+    createdAt: data.createdAt,
+    updatedAt: data.updatedAt,
+  };
+}
 
 export const ReportsPage: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const [cases, setCases] = useState<EmergencyCase[]>([]);
+  const { user, isAuthenticated, isCoordinator, loading: authLoading, profileLoading } = useAuth();
+  const [liveCases, setLiveCases] = useState<FirestoreCase[]>([]);
+  const [extraCases, setExtraCases] = useState<FirestoreCase[]>([]);
+  const [lastDoc, setLastDoc] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
-  const [selectedCase, setSelectedCase] = useState<EmergencyCase | null>(null);
+  const [selectedCase, setSelectedCase] = useState<FirestoreCase | null>(null);
   const [statusUpdateMessage, setStatusUpdateMessage] = useState<string | null>(null);
-  const [priorityUpdateMessage, setPriorityUpdateMessage] = useState<string | null>(null);
-
-  const loadData = () => {
-    setCases(demoDataService.getCases());
-  };
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [triageReason, setTriageReason] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
-    loadData();
-    const handleReset = () => loadData();
-    window.addEventListener("resqnet-demo-reset", handleReset);
-    return () => window.removeEventListener("resqnet-demo-reset", handleReset);
-  }, []);
+    if (authLoading || profileLoading) {
+      return;
+    }
+
+    setLoading(true);
+    setLoadError(null);
+    setExtraCases([]);
+    setLastDoc(null);
+    setHasMore(false);
+
+    if (isCoordinator) {
+      // Verified coordinators read bounded real-time page of private cases
+      const unsubscribe = caseService.subscribeToCases(
+        (snapshot) => {
+          const loaded: FirestoreCase[] = snapshot.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<FirestoreCase, "id">),
+          }));
+          setLiveCases(loaded);
+          if (snapshot.docs.length >= DEFAULT_CASE_QUERY_LIMIT) {
+            setLastDoc(snapshot.docs[snapshot.docs.length - 1]);
+            setHasMore(true);
+          } else {
+            setHasMore(false);
+          }
+          setLoading(false);
+        },
+        { limit: DEFAULT_CASE_QUERY_LIMIT },
+        (err) => {
+          setLoadError(err.message);
+          setLoading(false);
+        }
+      );
+      return () => unsubscribe();
+    }
+
+    if (isAuthenticated && user) {
+      // Authenticated citizens read only their own submitted reports (bounded)
+      const unsubscribe = caseService.subscribeToCases(
+        (snapshot) => {
+          const loaded: FirestoreCase[] = snapshot.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<FirestoreCase, "id">),
+          }));
+          setLiveCases(loaded);
+          if (snapshot.docs.length >= DEFAULT_CASE_QUERY_LIMIT) {
+            setLastDoc(snapshot.docs[snapshot.docs.length - 1]);
+            setHasMore(true);
+          } else {
+            setHasMore(false);
+          }
+          setLoading(false);
+        },
+        { reporterUid: user.uid, limit: DEFAULT_CASE_QUERY_LIMIT },
+        (err) => {
+          setLoadError(err.message);
+          setLoading(false);
+        }
+      );
+      return () => unsubscribe();
+    }
+
+    // Unauthenticated visitors read bounded sanitized public projections (Zero PII)
+    const unsubscribe = caseService.subscribeToPublicCases(
+      (snapshot) => {
+        const loaded: FirestoreCase[] = snapshot.docs.map((d) =>
+          mapPublicCaseDoc(d.id, d.data() as PublicCaseDoc)
+        );
+        setLiveCases(loaded);
+        if (snapshot.docs.length >= DEFAULT_CASE_QUERY_LIMIT) {
+          setLastDoc(snapshot.docs[snapshot.docs.length - 1]);
+          setHasMore(true);
+        } else {
+          setHasMore(false);
+        }
+        setLoading(false);
+      },
+      { limit: DEFAULT_CASE_QUERY_LIMIT },
+      (err) => {
+        setLoadError(err.message);
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [authLoading, profileLoading, isCoordinator, isAuthenticated, user]);
+
+  const cases = useMemo(() => {
+    if (extraCases.length === 0) return liveCases;
+    const seen = new Set(liveCases.map((c) => c.id));
+    return [...liveCases, ...extraCases.filter((c) => !seen.has(c.id))];
+  }, [liveCases, extraCases]);
+
+  const handleLoadMore = async () => {
+    if (!lastDoc || loadingMore) return;
+    setLoadingMore(true);
+    setLoadError(null);
+    try {
+      const snapshot = isCoordinator
+        ? await caseService.getCases({
+            limit: DEFAULT_CASE_QUERY_LIMIT,
+            startAfterDoc: lastDoc,
+          })
+        : isAuthenticated && user
+        ? await caseService.getCases({
+            reporterUid: user.uid,
+            limit: DEFAULT_CASE_QUERY_LIMIT,
+            startAfterDoc: lastDoc,
+          })
+        : await caseService.getPublicCases({
+            limit: DEFAULT_CASE_QUERY_LIMIT,
+            startAfterDoc: lastDoc,
+          });
+
+      const nextItems: FirestoreCase[] = snapshot.docs.map((d) =>
+        isCoordinator || (isAuthenticated && user)
+          ? { id: d.id, ...(d.data() as Omit<FirestoreCase, "id">) }
+          : mapPublicCaseDoc(d.id, d.data() as PublicCaseDoc)
+      );
+
+      setExtraCases((prev) => [...prev, ...nextItems]);
+      if (snapshot.docs.length >= DEFAULT_CASE_QUERY_LIMIT) {
+        setLastDoc(snapshot.docs[snapshot.docs.length - 1]);
+        setHasMore(true);
+      } else {
+        setHasMore(false);
+      }
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : "Failed to load additional reports."
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const formatDigits = (val: number | string) => toBanglaDigits(val, i18n.language);
 
@@ -52,9 +265,9 @@ export const ReportsPage: React.FC = () => {
       // Search
       const searchMatch =
         searchTerm === "" ||
-        c.trackingId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.locationName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.description.toLowerCase().includes(searchTerm.toLowerCase());
+        c.reference.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (c.location?.address_text && c.location.address_text.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (c.originalMessage && c.originalMessage.toLowerCase().includes(searchTerm.toLowerCase()));
 
       // Status
       const statusMatch = statusFilter === "ALL" || c.status === statusFilter;
@@ -63,41 +276,99 @@ export const ReportsPage: React.FC = () => {
       const priorityMatch = priorityFilter === "ALL" || c.priority === priorityFilter;
 
       // Category
-      const categoryMatch = categoryFilter === "ALL" || c.category === categoryFilter;
+      const categoryMatch = categoryFilter === "ALL" || c.disasterType === categoryFilter;
 
       return searchMatch && statusMatch && priorityMatch && categoryMatch;
     });
   }, [cases, searchTerm, statusFilter, priorityFilter, categoryFilter]);
 
-  const handleStatusChange = (newStatus: CaseStatus) => {
-    if (!selectedCase) return;
-    const updated = demoDataService.updateCaseStatus(
-      selectedCase.id,
-      newStatus,
-      selectedCase.priority,
-      `Status updated to ${newStatus} via Showcase Coordinator`
-    );
-    if (updated) {
-      setSelectedCase(updated);
-      loadData();
-      setStatusUpdateMessage(t(`status.${newStatus}`));
+  const handleStatusChange = async (newStatus: CaseStatus) => {
+    if (!selectedCase || !user || !isCoordinator) return;
+    setIsUpdating(true);
+    setActionError(null);
+    try {
+      const reason =
+        triageReason.trim() || `Status updated to ${newStatus} via Operations Portal`;
+      await caseService.updateCaseStatus(
+        selectedCase.id,
+        newStatus,
+        user.uid,
+        "COORDINATOR" as StaffRole,
+        reason
+      );
+      setSelectedCase((prev) => (prev ? { ...prev, status: newStatus } : null));
+      setTriageReason("");
+      setStatusUpdateMessage(t(`status.${newStatus}`, newStatus));
       setTimeout(() => setStatusUpdateMessage(null), 2500);
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      setActionError(errObj.message || "Failed to update status");
+    } finally {
+      setIsUpdating(false);
     }
   };
 
-  const handlePriorityChange = (newPriority: PriorityLevel) => {
-    if (!selectedCase) return;
-    const updated = demoDataService.updateCaseStatus(
-      selectedCase.id,
-      selectedCase.status,
-      newPriority,
-      `Priority updated to ${newPriority} via Showcase Coordinator`
-    );
-    if (updated) {
-      setSelectedCase(updated);
-      loadData();
-      setPriorityUpdateMessage(t(`priority.${newPriority}`));
-      setTimeout(() => setPriorityUpdateMessage(null), 2500);
+  const handlePriorityChange = async (newPriority: PriorityLevel) => {
+    if (!selectedCase || !user || !isCoordinator) return;
+    const reason = triageReason.trim();
+    if (!reason) {
+      setActionError("Please enter a reason before overriding priority.");
+      return;
+    }
+    setIsUpdating(true);
+    setActionError(null);
+    try {
+      await caseService.updateCasePriority(
+        selectedCase.id,
+        newPriority,
+        user.uid,
+        "COORDINATOR" as StaffRole,
+        reason
+      );
+      setSelectedCase((prev) =>
+        prev
+          ? {
+              ...prev,
+              priority: newPriority,
+              priorityOrigin: "HUMAN",
+              priorityReason: reason,
+            }
+          : null
+      );
+      setTriageReason("");
+      setStatusUpdateMessage(t(`priority.${newPriority}`, newPriority));
+      setTimeout(() => setStatusUpdateMessage(null), 2500);
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      setActionError(errObj.message || "Failed to update priority");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleVerificationChange = async (newVerification: VerificationStatus) => {
+    if (!selectedCase || !user || !isCoordinator) return;
+    setIsUpdating(true);
+    setActionError(null);
+    try {
+      await caseService.updateCaseVerification(
+        selectedCase.id,
+        newVerification,
+        user.uid,
+        "COORDINATOR" as StaffRole,
+        triageReason.trim() || `Verification set to ${newVerification}`
+      );
+      setSelectedCase((prev) =>
+        prev ? { ...prev, verification: newVerification } : null
+      );
+      setTriageReason("");
+      setStatusUpdateMessage(newVerification.replace(/_/g, " "));
+      setTimeout(() => setStatusUpdateMessage(null), 2500);
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      setActionError(errObj.message || "Failed to update verification");
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -120,6 +391,14 @@ export const ReportsPage: React.FC = () => {
           <span>{t("nav.reportEmergency")}</span>
         </Link>
       </div>
+
+      {/* Error banner if Firestore subscription failed */}
+      {loadError && (
+        <div className="bg-critical/10 border border-critical/30 rounded p-4 text-xs text-critical flex items-center gap-2">
+          <AlertTriangle size={16} />
+          <span>{loadError}</span>
+        </div>
+      )}
 
       {/* Filter & Search Bar */}
       <div className="bg-surface border border-border p-4 rounded-panel space-y-4">
@@ -149,11 +428,11 @@ export const ReportsPage: React.FC = () => {
               aria-label={t("reports.filterStatus")}
             >
               <option value="ALL">{t("reports.filterStatus")}: {t("reports.all")}</option>
-              <option value="SUBMITTED">{t("status.SUBMITTED")}</option>
-              <option value="UNDER_REVIEW">{t("status.UNDER_REVIEW")}</option>
-              <option value="VERIFIED">{t("status.VERIFIED")}</option>
-              <option value="IN_PROGRESS">{t("status.IN_PROGRESS")}</option>
-              <option value="RESOLVED">{t("status.RESOLVED")}</option>
+              {ALL_STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  {t(`status.${st}`)}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -217,7 +496,12 @@ export const ReportsPage: React.FC = () => {
 
       {/* Table */}
       <div className="bg-surface border border-border rounded-panel overflow-hidden">
-        {filteredCases.length === 0 ? (
+        {loading ? (
+          <div className="p-8 text-center text-xs text-ink-muted">
+            <div className="animate-spin h-6 w-6 border-2 border-action-orange border-t-transparent rounded-full mx-auto mb-2" />
+            <p>{t("common.loading")}</p>
+          </div>
+        ) : filteredCases.length === 0 ? (
           <div className="p-8 text-center text-xs text-ink-muted">
             <FileText size={24} className="mx-auto mb-2 text-ink-faint" />
             <p>{t("reports.noReportsFound")}</p>
@@ -240,19 +524,19 @@ export const ReportsPage: React.FC = () => {
                 {filteredCases.map((item) => (
                   <tr key={item.id} className="hover:bg-bg/60 transition">
                     <td className="py-3 px-4 font-mono font-semibold text-navy-900">
-                      {item.trackingId}
+                      {item.reference}
                     </td>
                     <td className="py-3 px-4 font-medium">
-                      {t(`category.${item.category}`)}
+                      {t(`category.${item.disasterType}`)}
                     </td>
                     <td className="py-3 px-4 text-ink-muted">
                       <span className="inline-flex items-center gap-1">
                         <MapPin size={12} className="text-ink-faint" />
-                        <span>{item.locationName}</span>
+                        <span>{item.location.address_text || (item.location.lat != null && item.location.lng != null ? `${item.location.lat.toFixed(4)}, ${item.location.lng.toFixed(4)}` : "—")}</span>
                       </span>
                     </td>
                     <td className="py-3 px-4 text-center font-mono font-medium tabular-nums">
-                      {formatDigits(item.peopleAffected)}
+                      {formatDigits(item.peopleAffected?.total === "unknown" ? "—" : (item.peopleAffected?.total ?? 0))}
                     </td>
                     <td className="py-3 px-4">
                       <PriorityBadge priority={item.priority} />
@@ -273,6 +557,18 @@ export const ReportsPage: React.FC = () => {
                 ))}
               </tbody>
             </table>
+            {hasMore && (
+              <div className="p-3 border-t border-border bg-bg/40 flex justify-center">
+                <button
+                  type="button"
+                  onClick={handleLoadMore}
+                  disabled={loadingMore}
+                  className="px-4 py-1.5 text-xs font-semibold bg-surface border border-border text-navy-900 rounded hover:bg-bg transition disabled:opacity-50"
+                >
+                  {loadingMore ? t("common.loadingMore") : t("common.loadMore")}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -284,7 +580,7 @@ export const ReportsPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <span className="font-mono font-bold text-sm text-navy-900">
-                  {selectedCase.trackingId}
+                  {selectedCase.reference}
                 </span>
                 <PriorityBadge priority={selectedCase.priority} />
               </div>
@@ -298,150 +594,158 @@ export const ReportsPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Quick Status & Priority Updater */}
-            <div className="bg-navy-100 p-3 rounded space-y-3 border border-border">
-              {/* Status Row */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-navy-900">
-                    {t("reports.updateStatus")}
-                  </span>
-                  {statusUpdateMessage && (
-                    <span className="text-[11px] font-medium text-success inline-flex items-center gap-1">
-                      <CheckCircle size={12} />
-                      <span>{statusUpdateMessage}</span>
+            {/* Quick Triage Controls (Coordinators only) */}
+            {isCoordinator ? (
+              <div className="bg-navy-100 p-3 rounded space-y-3 border border-border">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-navy-900 flex items-center gap-1">
+                      <Shield size={13} className="text-action-orange" />
+                      <span>{t("reports.updateStatus")}</span>
                     </span>
+                    {statusUpdateMessage && (
+                      <span className="text-[11px] font-medium text-success inline-flex items-center gap-1">
+                        <CheckCircle size={12} />
+                        <span>{statusUpdateMessage}</span>
+                      </span>
+                    )}
+                  </div>
+                  {actionError && (
+                    <div className="text-[11px] text-critical">{actionError}</div>
                   )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {(["SUBMITTED", "UNDER_REVIEW", "VERIFIED", "IN_PROGRESS", "RESOLVED"] as CaseStatus[]).map(
-                    (st) => (
+                  <input
+                    type="text"
+                    value={triageReason}
+                    onChange={(e) => setTriageReason(e.target.value)}
+                    placeholder="Reason for status/priority change (required for priority override, close, cancel, reopen)"
+                    className="w-full py-1 px-2 text-xs bg-surface border border-border rounded text-ink"
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                    {(VALID_STATUS_TRANSITIONS[selectedCase.status] || []).map((st) => (
                       <button
                         key={st}
                         type="button"
+                        disabled={isUpdating}
                         onClick={() => handleStatusChange(st)}
-                        className={`text-xs px-2.5 py-1 rounded transition border ${
-                          selectedCase.status === st
-                            ? "bg-navy-900 text-surface border-navy-900 font-bold"
-                            : "bg-surface text-ink hover:bg-bg border-border"
-                        }`}
+                        className="text-xs px-2.5 py-1 rounded transition border bg-surface text-ink hover:bg-bg border-border"
                       >
-                        {t(`status.${st}`)}
+                        {t(`status.${st}`, st)}
                       </button>
-                    )
-                  )}
-                </div>
-              </div>
-
-              {/* Priority Row */}
-              <div className="space-y-1.5 pt-2 border-t border-border">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-navy-900">
-                    {t("reports.filterPriority")} Triage
-                  </span>
-                  {priorityUpdateMessage && (
-                    <span className="text-[11px] font-medium text-success inline-flex items-center gap-1">
-                      <CheckCircle size={12} />
-                      <span>{priorityUpdateMessage}</span>
+                    ))}
+                  </div>
+                  <div className="pt-2 border-t border-border/60 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-semibold text-navy-900 mr-1">
+                      {t("reports.colPriority")}:
                     </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {(["CRITICAL", "HIGH", "MEDIUM", "LOW"] as PriorityLevel[]).map(
-                    (pr) => (
+                    {PRIORITY_LEVELS.map((p) => (
                       <button
-                        key={pr}
+                        key={p}
                         type="button"
-                        onClick={() => handlePriorityChange(pr)}
-                        className={`text-xs px-2.5 py-1 rounded transition border ${
-                          selectedCase.priority === pr
+                        disabled={isUpdating || selectedCase.priority === p}
+                        onClick={() => handlePriorityChange(p)}
+                        className={`text-[11px] px-2 py-0.5 rounded border transition ${
+                          selectedCase.priority === p
                             ? "bg-navy-900 text-surface border-navy-900 font-bold"
                             : "bg-surface text-ink hover:bg-bg border-border"
                         }`}
                       >
-                        {t(`priority.${pr}`)}
+                        {t(`priority.${p}`, p)}
                       </button>
-                    )
-                  )}
+                    ))}
+                  </div>
+                  <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-semibold text-navy-900 mr-1">
+                      Verification:
+                    </span>
+                    {VERIFICATION_STATUSES.map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        disabled={isUpdating || selectedCase.verification === v}
+                        onClick={() => handleVerificationChange(v)}
+                        className={`text-[11px] px-2 py-0.5 rounded border transition ${
+                          selectedCase.verification === v
+                            ? "bg-navy-900 text-surface border-navy-900 font-bold"
+                            : "bg-surface text-ink hover:bg-bg border-border"
+                        }`}
+                      >
+                        {v.replace(/_/g, " ")}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+                <AiAdvisoryPanel
+                  caseItem={selectedCase}
+                  user={user}
+                  isCoordinator={isCoordinator}
+                />
               </div>
-            </div>
+            ) : null}
 
             {/* Case Details Body */}
             <div className="space-y-3 text-xs">
               <div>
                 <span className="text-ink-faint block">{t("reports.colCategory")}</span>
-                <span className="font-medium text-ink">{t(`category.${selectedCase.category}`)}</span>
+                <span className="font-medium text-ink">{t(`category.${selectedCase.disasterType}`)}</span>
               </div>
 
               <div>
                 <span className="text-ink-faint block">{t("reports.colLocation")}</span>
-                <span className="font-medium text-ink">{selectedCase.locationName}</span>
+                <span className="font-medium text-ink">
+                  {selectedCase.location.address_text || (selectedCase.location.lat != null && selectedCase.location.lng != null ? `${selectedCase.location.lat.toFixed(5)}, ${selectedCase.location.lng.toFixed(5)}` : "—")}
+                </span>
               </div>
 
               <div>
                 <span className="text-ink-faint block">{t("reports.colAffected")}</span>
                 <span className="font-medium font-mono text-ink tabular-nums">
-                  {formatDigits(selectedCase.peopleAffected)}
+                  {formatDigits(selectedCase.peopleAffected?.total === "unknown" ? "—" : (selectedCase.peopleAffected?.total ?? 0))}
                 </span>
               </div>
 
               <div>
                 <span className="text-ink-faint block">{t("form.description")}</span>
                 <p className="mt-1 p-2.5 bg-bg rounded text-ink leading-relaxed border border-border">
-                  {selectedCase.description}
+                  {selectedCase.originalMessage || "—"}
                 </p>
               </div>
 
-              {/* Ops Contact (Only visible in Ops triage) */}
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
-                <div>
-                  <span className="text-ink-faint flex items-center gap-1">
-                    <User size={12} />
-                    <span>{t("reports.reporter")}</span>
-                  </span>
-                  <span className="font-medium text-ink">{selectedCase.reporterName}</span>
+              {/* Ops Contact (Only visible if contact phone/name is present) */}
+              {selectedCase.contact && (selectedCase.contact.name || selectedCase.contact.phone) && (
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
+                  <div>
+                    <span className="text-ink-faint flex items-center gap-1">
+                      <User size={12} />
+                      <span>{t("reports.reporter")}</span>
+                    </span>
+                    <span className="font-medium text-ink">{selectedCase.contact.name || t("common.anonymous")}</span>
+                  </div>
+                  <div>
+                    <span className="text-ink-faint flex items-center gap-1">
+                      <Phone size={12} />
+                      <span>{t("reports.contact")}</span>
+                    </span>
+                    <span className="font-medium font-mono text-ink">{selectedCase.contact.phone}</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-ink-faint flex items-center gap-1">
-                    <Phone size={12} />
-                    <span>{t("reports.contact")}</span>
-                  </span>
-                  <span className="font-medium font-mono text-ink">{selectedCase.contactNumber}</span>
-                </div>
-              </div>
-
-              {/* Status History Timeline */}
-              <div className="pt-2 border-t border-border">
-                <span className="text-ink-faint flex items-center gap-1 mb-2">
-                  <Clock size={12} />
-                  <span>Timeline</span>
-                </span>
-                <div className="space-y-2 pl-2 border-l border-border">
-                  {selectedCase.statusHistory.map((hist, idx) => (
-                    <div key={idx} className="text-[11px] relative">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-navy-900">{hist.status}</span>
-                        <span className="text-ink-faint font-mono text-[10px]">
-                          {new Date(hist.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                        </span>
-                      </div>
-                      {hist.note && <p className="text-ink-muted">{hist.note}</p>}
-                    </div>
-                  ))}
-                </div>
-              </div>
+              )}
             </div>
 
             {/* Footer Actions */}
             <div className="pt-3 border-t border-border flex items-center justify-between">
-              <Link
-                to={`/track?id=${selectedCase.trackingId}`}
-                className="inline-flex items-center gap-1 text-xs text-navy-700 hover:text-navy-900 underline"
-              >
-                <ExternalLink size={12} />
-                <span>Open Public Tracking View</span>
-              </Link>
+              {isValidTrackingToken(selectedCase.trackingToken) ? (
+                <Link
+                  to={`/track?token=${encodeURIComponent(selectedCase.trackingToken.trim())}`}
+                  className="inline-flex items-center gap-1 text-xs text-navy-700 hover:text-navy-900 underline"
+                >
+                  <ExternalLink size={12} />
+                  <span>Open Public Tracking View</span>
+                </Link>
+              ) : (
+                <span className="text-[11px] text-ink-faint">
+                  {t("track.privacyNotice")}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => setSelectedCase(null)}

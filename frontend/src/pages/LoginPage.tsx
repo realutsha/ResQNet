@@ -12,6 +12,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { useAuth } from "../shared/contexts/useAuth";
+import { isDemoModeEnabled } from "../shared/api/firebase";
 
 export const LoginPage: React.FC = () => {
   const { t } = useTranslation();
@@ -213,10 +214,12 @@ export const LoginPage: React.FC = () => {
           </Link>
         </div>
 
-        {/* Demo Mode Separation Notice */}
-        <div className="text-[11px] text-ink-faint text-center leading-relaxed">
-          {t("auth.demoNotice")}
-        </div>
+        {/* Demo Mode Separation Notice (only shown when VITE_DEMO_MODE=true) */}
+        {isDemoModeEnabled() && (
+          <div className="text-[11px] text-ink-faint text-center leading-relaxed">
+            {t("auth.demoNotice")}
+          </div>
+        )}
       </div>
 
       {/* 999 Hotline Notice */}

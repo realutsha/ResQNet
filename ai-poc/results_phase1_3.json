@@ -1,0 +1,1560 @@
+[
+  {
+    "id": "BN-01",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "আমাদের এলাকার একটি দুইতলা বাসায় আগুন লেগেছে। ভিতরে দুইজন মানুষ আটকে আছে, দ্রুত সাহায্য দরকার।",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": 2,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.295,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 414,
+    "output_tokens": 218,
+    "total_tokens": 632,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "আমাদের এলাকার একটি দুইতলা বাসা",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": 2,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "Division",
+        "District",
+        "Specific area/address"
+      ],
+      "summary": "A fire has broken out in a two-story house with two people trapped inside, requiring urgent assistance.",
+      "reasoning": "The report explicitly states a fire incident ('আগুন লেগেছে') in a two-story house with two people trapped ('ভিতরে দুইজন মানুষ আটকে আছে') and requests immediate help, which indicates a critical urgency. However, no specific geographic location (district, division, or area) is provided, only 'আমাদের এলাকার' (our area).",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BN-02",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "বড় বাজারের কাপড়ের দোকানে ভয়াবহ আগুন লেগেছে। কতজন আহত হয়েছে এখনও জানা যায়নি।",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.076,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 413,
+    "output_tokens": 204,
+    "total_tokens": 617,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "বড় বাজার",
+        "division": null,
+        "district": null,
+        "area": "বড় বাজার"
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "specific district",
+        "specific division",
+        "exact number of people affected"
+      ],
+      "summary": "Severe fire broke out at a clothing shop in Boro Bazar. The number of injured people is currently unknown.",
+      "reasoning": "The report explicitly mentions a severe fire in a clothing shop at Boro Bazar. The exact count of people affected is unknown as stated in the text, so people_affected is set to null. The urgency is high due to the nature of a severe shop fire.",
+      "confidence": "MEDIUM"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BN-03",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "টানা বৃষ্টিতে সুনামগঞ্জের নিচু এলাকার অন্তত ১৫টি বাড়িতে বন্যার পানি ঢুকে পড়েছে।",
+    "expected": {
+      "incident_type": "FLOOD",
+      "people_affected": null,
+      "has_specific_location": true
+    },
+    "ok": true,
+    "elapsed": 1.24,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 412,
+    "output_tokens": 212,
+    "total_tokens": 624,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FLOOD",
+      "location": {
+        "raw_text": "সুনামগঞ্জের নিচু এলাকা",
+        "division": null,
+        "district": "Sunamganj",
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "MEDIUM",
+      "missing_information": [
+        "Exact area name",
+        "Number of people affected"
+      ],
+      "summary": "Continuous rain has caused flood water to enter at least 15 houses in low-lying areas of Sunamganj.",
+      "reasoning": "The report states that flood water has entered 15 houses due to continuous rain in Sunamganj's low-lying areas. While 15 houses are mentioned, the exact number of people is not specified (only households), so people_affected is set to null per rules.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BN-04",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "কুড়িগ্রামে নদীর পাড় ভাঙন শুরু হয়েছে, কয়েকটি পরিবার ঘরবাড়ি হারানোর ঝুঁকিতে আছে।",
+    "expected": {
+      "incident_type": "OTHER",
+      "people_affected": null,
+      "has_specific_location": true
+    },
+    "ok": true,
+    "elapsed": 1.155,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 414,
+    "output_tokens": 205,
+    "total_tokens": 619,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "OTHER",
+      "location": {
+        "raw_text": "কুড়িগ্রাম",
+        "division": null,
+        "district": "Kurigram",
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "specific area or village",
+        "number of affected families",
+        "immediate safety status"
+      ],
+      "summary": "Riverbank erosion has started in Kurigram, putting several families at risk of losing their homes.",
+      "reasoning": "The report describes riverbank erosion in Kurigram endangering homes. Since riverbank erosion is a distinct disaster type not strictly matching fire, flood, accident, or medical, it is categorized as OTHER. The number of affected people is vague ('several families'), so people_affected is null.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BN-05",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "মহাসড়কে বাস ও ট্রাকের সংঘর্ষে ৪ জন যাত্রী গুরুতর আহত হয়েছেন।",
+    "expected": {
+      "incident_type": "ACCIDENT",
+      "people_affected": 4,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.02,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 411,
+    "output_tokens": 168,
+    "total_tokens": 579,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "মহাসড়ক",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": 4,
+      "urgency": "HIGH",
+      "missing_information": [
+        "specific_location",
+        "district",
+        "division"
+      ],
+      "summary": "Bus and truck collision on the highway resulting in 4 seriously injured passengers.",
+      "reasoning": "The report clearly states a collision between a bus and a truck on a highway with 4 seriously injured passengers, indicating a high urgency traffic accident.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BN-06",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "একজন বয়স্ক মানুষ হঠাৎ অসুস্থ হয়ে পড়েছেন, দ্রুত অ্যাম্বুলেন্স প্রয়োজন।",
+    "expected": {
+      "incident_type": "MEDICAL",
+      "people_affected": 1,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 0.985,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 410,
+    "output_tokens": 161,
+    "total_tokens": 571,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "MEDICAL",
+      "location": {
+        "raw_text": "",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": 1,
+      "urgency": "HIGH",
+      "missing_information": [
+        "location",
+        "contact number"
+      ],
+      "summary": "An elderly person has suddenly fallen ill and urgently requires an ambulance.",
+      "reasoning": "The report indicates a sudden medical illness of an elderly person requiring an ambulance, classifying it as a MEDICAL emergency with high urgency. However, no location details are provided in the text.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BN-07",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "পুরনো একটি তিনতলা ভবনের একাংশ ধসে পড়েছে। ভেতরে কিছু মানুষ আটকা থাকতে পারে।",
+    "expected": {
+      "incident_type": "OTHER",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.243,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 415,
+    "output_tokens": 202,
+    "total_tokens": 617,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "পুরনো একটি তিনতলা ভবন",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "Specific location, district, and division",
+        "Exact number of trapped people"
+      ],
+      "summary": "Part of an old three-story building has collapsed, and some people may be trapped inside.",
+      "reasoning": "A building collapse is a severe structural accident (ACCIDENT). The report mentions 'some people' might be trapped, which is a vague count, so people_affected is set to null. Location details are entirely missing beyond the description of an old three-story building.",
+      "confidence": "HIGH"
+    },
+    "type_match": false,
+    "count_match": true
+  },
+  {
+    "id": "BN-08",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "প্রচণ্ড কালবৈশাখী ঝড়ে টিনের চাল উড়ে গেছে এবং ৩ জন বাসিন্দা আহত হয়েছেন।",
+    "expected": {
+      "incident_type": "OTHER",
+      "people_affected": 3,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.367,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 414,
+    "output_tokens": 182,
+    "total_tokens": 596,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "OTHER",
+      "location": {
+        "raw_text": "UNKNOWN",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": 3,
+      "urgency": "HIGH",
+      "missing_information": [
+        "location"
+      ],
+      "summary": "Severe nor'wester (kalbaishakhi) storm blew away tin roofs and left 3 residents injured.",
+      "reasoning": "The incident involves a storm (kalbaishakhi) causing structural damage and injuries, which fits the 'OTHER' category as it's a natural disaster. Exactly 3 people are reported injured. The specific location is missing from the report.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BN-09",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "বৈদ্যুতিক শর্ট সার্কিট থেকে দোকানে আগুন ধরেছে, ঠিক কোন গলি তা নিশ্চিত না।",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.294,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 417,
+    "output_tokens": 209,
+    "total_tokens": 626,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "দোকানে আগুন ধরেছে, ঠিক কোন গলি তা নিশ্চিত না",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "specific location or alley",
+        "number of people affected",
+        "exact district and division"
+      ],
+      "summary": "Electrical short circuit caused a fire in a shop, but the exact alley and location details are unconfirmed.",
+      "reasoning": "The report indicates a fire caused by an electrical short circuit at a shop, making it a high-urgency incident. However, the exact location (alley, district, division) is missing, and no specific number of affected people is provided.",
+      "confidence": "MEDIUM"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BN-10",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "input": "আমাদের দিকে খুব বড় বিপদ হয়েছে, দয়া করে তাড়াতাড়ি লোক পাঠান।",
+    "expected": {
+      "incident_type": "UNKNOWN",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.104,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 408,
+    "output_tokens": 186,
+    "total_tokens": 594,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "UNKNOWN",
+      "location": {
+        "raw_text": "আমাদের দিকে",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "incident_type",
+        "location",
+        "people_affected"
+      ],
+      "summary": "The reporter stated that a major danger has occurred and requested urgent help, but did not specify the type of incident or location.",
+      "reasoning": "The message is extremely vague, mentioning only a generic danger ('বড় বিপদ') and asking for help without providing any details about what happened, where it happened, or how many people are affected.",
+      "confidence": "LOW"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BL-01",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Amader bashar pashe godown e agun lagse, puro elaka dhoa te bhore gese.",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.36,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 419,
+    "output_tokens": 223,
+    "total_tokens": 642,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "Amader bashar pashe godown",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "specific location/address",
+        "district",
+        "division",
+        "number of people affected",
+        "presence of trapped individuals"
+      ],
+      "summary": "A fire broke out in a warehouse (godown) near the reporter's house, filling the entire area with smoke.",
+      "reasoning": "The report clearly states a fire incident ('agun lagse') in a warehouse near a residence with heavy smoke ('dhoa te bhore gese'), indicating high urgency. However, exact location details (district, area, address) and the number of people affected are missing.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BL-02",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "4th floor e 3 jon manush aguner karone atka pore ase, ber hote partese na.",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": 3,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.324,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 418,
+    "output_tokens": 195,
+    "total_tokens": 613,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "4th floor",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": 3,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "Division",
+        "District",
+        "Area / Address",
+        "Building name"
+      ],
+      "summary": "3 people are trapped on the 4th floor due to a fire and unable to get out.",
+      "reasoning": "The report clearly states a fire incident where 3 individuals are trapped on the 4th floor and unable to exit, making the situation critical. However, specific geographic location details such as address, district, and division are missing.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BL-03",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Sylhet er nichu elakay bonnar pani basay dhuke porse, onek family panibondi.",
+    "expected": {
+      "incident_type": "FLOOD",
+      "people_affected": null,
+      "has_specific_location": true
+    },
+    "ok": true,
+    "elapsed": 1.435,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 419,
+    "output_tokens": 214,
+    "total_tokens": 633,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FLOOD",
+      "location": {
+        "raw_text": "Sylhet er nichu elakay",
+        "division": "Sylhet",
+        "district": "Sylhet",
+        "area": "nichu elaka"
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "exact number of affected people",
+        "specific address or neighborhood"
+      ],
+      "summary": "Flood water has entered houses in low-lying areas of Sylhet, trapping many families.",
+      "reasoning": "The report states that flood water has entered houses in low-lying areas of Sylhet and many families are stranded (panibondi). The location mentions Sylhet. The affected count is stated as 'onek family' (many families), which is vague, so people_affected is set to null.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BL-04",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Bazar er samne rasta te boro accident hoise, keu ekjon mathay aghat paise.",
+    "expected": {
+      "incident_type": "ACCIDENT",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.371,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 418,
+    "output_tokens": 234,
+    "total_tokens": 652,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "Bazar er samne rasta",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "Specific district",
+        "Specific division",
+        "Exact number of people affected",
+        "Condition of the injured person"
+      ],
+      "summary": "A road accident occurred in front of the bazar, and someone sustained a head injury.",
+      "reasoning": "The report describes a road accident (\"rasta te boro accident hoise\") near a bazar with a head injury (\"mathay aghat paise\"). The number of people affected is stated vaguely as \"keu ekjon\" (someone), so according to the rules, people_affected is set to null. Location details are limited to the bazar road without any district or division mentioned.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BL-05",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Highway te truck ar CNG er mukhomukhi songhorsho hoise, 5 jon ahoto hoise.",
+    "expected": {
+      "incident_type": "ACCIDENT",
+      "people_affected": 5,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 0.995,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 418,
+    "output_tokens": 204,
+    "total_tokens": 622,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "Highway",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": 5,
+      "urgency": "HIGH",
+      "missing_information": [
+        "Specific highway name",
+        "District",
+        "Division",
+        "Current condition of the injured people"
+      ],
+      "summary": "A head-on collision occurred between a truck and a CNG on a highway, leaving 5 people injured.",
+      "reasoning": "The report explicitly states a head-on collision (mukhomukhi songhorsho) between a truck and a CNG on a highway with 5 injured people (5 jon ahoto hoise). Specific geographic location details beyond 'Highway' are missing.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BL-06",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Ekjon rogi khub osustho, shashkosto hocche, ekhoni hospital neya dorkar.",
+    "expected": {
+      "incident_type": "MEDICAL",
+      "people_affected": 1,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.171,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 421,
+    "output_tokens": 172,
+    "total_tokens": 593,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "MEDICAL",
+      "location": {
+        "raw_text": "Not specified",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "location",
+        "contact number",
+        "specific patient details"
+      ],
+      "summary": "A patient is severely ill experiencing breathing difficulties and urgently needs to be taken to a hospital.",
+      "reasoning": "The report indicates a critical medical emergency involving severe breathing difficulty ('shashkosto hocche') requiring immediate hospitalization, but no location or contact details are provided.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": false
+  },
+  {
+    "id": "BL-07",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Nirmanadhin building er chad dhoshe porse, koyekjon worker niche chapa porse mone hoy.",
+    "expected": {
+      "incident_type": "OTHER",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.072,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 419,
+    "output_tokens": 201,
+    "total_tokens": 620,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "Nirmanadhin building",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "Exact location/address",
+        "District",
+        "Division",
+        "Exact number of people affected"
+      ],
+      "summary": "An under-construction building roof has collapsed, and several workers are suspected to be trapped underneath.",
+      "reasoning": "The report indicates a building collapse (accident) with workers trapped underneath, warranting high urgency. However, the exact location and the precise number of affected people are missing, and the phrasing ('mone hoy') indicates uncertainty about the trapped workers.",
+      "confidence": "MEDIUM"
+    },
+    "type_match": false,
+    "count_match": true
+  },
+  {
+    "id": "BL-08",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Jhor er karone gach bhenge ghorer upor porse, ghorer lokjon bhoy te ase.",
+    "expected": {
+      "incident_type": "OTHER",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.345,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 420,
+    "output_tokens": 198,
+    "total_tokens": 618,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "OTHER",
+      "location": {
+        "raw_text": "Unspecified",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "MEDIUM",
+      "missing_information": [
+        "Specific location, division, district, and area",
+        "Exact number of people affected",
+        "Whether anyone is injured or trapped"
+      ],
+      "summary": "A tree fell on a house due to a storm, and the residents are frightened.",
+      "reasoning": "The report describes a structural hazard caused by a storm (tree falling on a house), which falls under OTHER incident type. The exact location and number of affected people are not provided, so they are set to null/unspecified.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BL-09",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Nodi parer elakay pani bartese, kon jela thik bolte partesi na kintu help lagbe.",
+    "expected": {
+      "incident_type": "FLOOD",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.143,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 421,
+    "output_tokens": 226,
+    "total_tokens": 647,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FLOOD",
+      "location": {
+        "raw_text": "Nodi parer elaka",
+        "division": null,
+        "district": null,
+        "area": "Nodi parer elaka"
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "district",
+        "division",
+        "exact location",
+        "number of people affected"
+      ],
+      "summary": "Water level is rising in the riverside area (Nodi parer elaka) and help is needed, but the caller cannot specify the district.",
+      "reasoning": "The report indicates flooding ('pani bartese' in 'nodi parer elaka') and requests help. The incident type is clearly FLOOD and urgency is HIGH due to rising water. However, the exact district and number of affected people are unknown, as explicitly stated by the caller.",
+      "confidence": "MEDIUM"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "BL-10",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "input": "Ekhane jhamela hoise, koyekjon manush aghat paise bolte sunsi, confirm na.",
+    "expected": {
+      "incident_type": "UNKNOWN",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.275,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 418,
+    "output_tokens": 202,
+    "total_tokens": 620,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "UNKNOWN",
+      "location": {
+        "raw_text": "Ekhane",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "UNKNOWN",
+      "missing_information": [
+        "Specific incident type",
+        "Exact location",
+        "Number of people affected"
+      ],
+      "summary": "Report of an unspecified disturbance ('jhamela') with unconfirmed injuries ('koyekjon manush aghat paise bolte sunsi, confirm na').",
+      "reasoning": "The report is extremely vague, lacking a specific incident type, exact location, and confirmed casualty numbers. Words like 'bolte sunsi, confirm na' indicate unverified secondhand information, resulting in low confidence and unknown urgency.",
+      "confidence": "LOW"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EN-01",
+    "group": "C_English",
+    "language": "English",
+    "input": "A kitchen fire broke out in an apartment in Mirpur, Dhaka. Two children are trapped inside.",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": 2,
+      "has_specific_location": true
+    },
+    "ok": true,
+    "elapsed": 1.032,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 414,
+    "output_tokens": 183,
+    "total_tokens": 597,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "Mirpur, Dhaka",
+        "division": "Dhaka",
+        "district": "Dhaka",
+        "area": "Mirpur"
+      },
+      "people_affected": 2,
+      "urgency": "CRITICAL",
+      "missing_information": [],
+      "summary": "A kitchen fire broke out in an apartment in Mirpur, Dhaka, with two children trapped inside.",
+      "reasoning": "The report clearly specifies a kitchen fire (incident_type: FIRE) in Mirpur, Dhaka. Two children are explicitly mentioned as trapped, giving a concrete affected count of 2. Due to the immediate threat to life, urgency is set to CRITICAL.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EN-02",
+    "group": "C_English",
+    "language": "English",
+    "input": "Heavy smoke and flames reported on the fifth floor of a garment factory building. Staff are evacuating.",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.228,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 414,
+    "output_tokens": 190,
+    "total_tokens": 604,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "fifth floor of a garment factory building",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "exact location (district, area, address)",
+        "number of people affected or injured"
+      ],
+      "summary": "Heavy smoke and flames reported on the fifth floor of a garment factory building, with staff currently evacuating.",
+      "reasoning": "The report describes active flames and heavy smoke on the fifth floor of a garment factory, indicating an active fire incident with high urgency. Specific geographic location details and exact figures on affected personnel are missing.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EN-03",
+    "group": "C_English",
+    "language": "English",
+    "input": "Flash flooding in Feni has cut off road access. Eight elderly residents need boat evacuation.",
+    "expected": {
+      "incident_type": "FLOOD",
+      "people_affected": 8,
+      "has_specific_location": true
+    },
+    "ok": true,
+    "elapsed": 1.05,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 412,
+    "output_tokens": 164,
+    "total_tokens": 576,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FLOOD",
+      "location": {
+        "raw_text": "Feni",
+        "division": null,
+        "district": "Feni",
+        "area": null
+      },
+      "people_affected": 8,
+      "urgency": "HIGH",
+      "missing_information": [],
+      "summary": "Flash flooding in Feni has cut off road access, and 8 elderly residents require boat evacuation.",
+      "reasoning": "The report explicitly states flash flooding in Feni affecting 8 elderly residents who need boat evacuation due to cut-off road access. Urgency is high given the vulnerability of elderly individuals and flood conditions.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EN-04",
+    "group": "C_English",
+    "language": "English",
+    "input": "A passenger bus skidded off the wet highway near Cumilla. Rescue assistance is needed.",
+    "expected": {
+      "incident_type": "ACCIDENT",
+      "people_affected": null,
+      "has_specific_location": true
+    },
+    "ok": true,
+    "elapsed": 1.29,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 412,
+    "output_tokens": 226,
+    "total_tokens": 638,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "near Cumilla",
+        "division": null,
+        "district": "Cumilla",
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "exact number of people affected",
+        "specific location or highway name",
+        "injuries status"
+      ],
+      "summary": "A passenger bus skidded off the wet highway near Cumilla and rescue assistance is requested.",
+      "reasoning": "The report describes a passenger bus skidding off a wet highway near Cumilla, indicating an ACCIDENT. The location mentions 'Cumilla', so the district is set to Cumilla, but division and specific area are unknown. The number of people affected is not stated, so people_affected is null. Urgency is high due to the nature of a bus accident requiring rescue.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EN-05",
+    "group": "C_English",
+    "language": "English",
+    "input": "Collision between two microbuses left 6 passengers injured and needing urgent ambulance transport.",
+    "expected": {
+      "incident_type": "ACCIDENT",
+      "people_affected": 6,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 0.983,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 411,
+    "output_tokens": 175,
+    "total_tokens": 586,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "UNKNOWN",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": 6,
+      "urgency": "HIGH",
+      "missing_information": [
+        "location"
+      ],
+      "summary": "A collision between two microbuses has left 6 passengers injured and in need of urgent ambulance transport.",
+      "reasoning": "The report clearly describes a vehicular collision (\"Collision between two microbuses\") affecting a specific number of people (6 injured). The urgency is high due to injuries and need for ambulance transport, but the location is completely missing.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EN-06",
+    "group": "C_English",
+    "language": "English",
+    "input": "A pregnant woman in a flooded village is experiencing severe complications and needs boat medical transport.",
+    "expected": {
+      "incident_type": "MEDICAL",
+      "people_affected": 1,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.194,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 411,
+    "output_tokens": 180,
+    "total_tokens": 591,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "MEDICAL",
+      "location": {
+        "raw_text": "flooded village",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": 1,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "Specific location, district, or division",
+        "Contact number"
+      ],
+      "summary": "A pregnant woman in a flooded village is experiencing severe complications and requires urgent boat medical transport.",
+      "reasoning": "The report indicates a severe medical emergency involving a pregnant woman in a flooded area, categorized as critical urgency due to potential life-threatening complications. Although flooding is mentioned, the primary emergency is medical.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EN-07",
+    "group": "C_English",
+    "language": "English",
+    "input": "Part of an old commercial warehouse collapsed after heavy rain. Unknown number of workers inside.",
+    "expected": {
+      "incident_type": "OTHER",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.299,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 411,
+    "output_tokens": 196,
+    "total_tokens": 607,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "old commercial warehouse",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "Exact location/address",
+        "Division",
+        "District",
+        "Area",
+        "Exact number of people affected"
+      ],
+      "summary": "An old commercial warehouse collapsed following heavy rain with an unknown number of workers trapped inside.",
+      "reasoning": "The incident involves a structural collapse endangering workers following heavy rain, classifying it as an accident with critical urgency. The exact number of workers is unknown (stated as unknown number), so people_affected is null.",
+      "confidence": "HIGH"
+    },
+    "type_match": false,
+    "count_match": true
+  },
+  {
+    "id": "EN-08",
+    "group": "C_English",
+    "language": "English",
+    "input": "Coastal storm surge damaged dozens of tin-shed homes in Cox's Bazar; families need emergency shelter.",
+    "expected": {
+      "incident_type": "OTHER",
+      "people_affected": null,
+      "has_specific_location": true
+    },
+    "ok": true,
+    "elapsed": 1.262,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 415,
+    "output_tokens": 241,
+    "total_tokens": 656,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FLOOD",
+      "location": {
+        "raw_text": "Cox's Bazar",
+        "division": null,
+        "district": "Cox's Bazar",
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "exact number of people affected",
+        "specific area or upazila within Cox's Bazar",
+        "current status of casualties or injuries"
+      ],
+      "summary": "Coastal storm surge damaged dozens of tin-shed homes in Cox's Bazar, and affected families require emergency shelter.",
+      "reasoning": "The report describes a coastal storm surge causing damage to homes, which falls under the flood/storm category. The location explicitly mentions Cox's Bazar. The affected people count is stated vaguely as 'dozens of tin-shed homes' and 'families', so people_affected is set to null per rules. Urgency is high due to the need for emergency shelter.",
+      "confidence": "HIGH"
+    },
+    "type_match": false,
+    "count_match": true
+  },
+  {
+    "id": "EN-09",
+    "group": "C_English",
+    "language": "English",
+    "input": "High-voltage power lines snapped during the storm and are sparking near a flooded street.",
+    "expected": {
+      "incident_type": "OTHER",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.167,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 411,
+    "output_tokens": 199,
+    "total_tokens": 610,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "UNKNOWN",
+      "location": {
+        "raw_text": "flooded street",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "Specific location, district, and division",
+        "Number of people affected",
+        "Status of power shutoff"
+      ],
+      "summary": "Report of snapped high-voltage power lines sparking near a flooded street during a storm, involving multiple hazard types (electrical and flood).",
+      "reasoning": "The report describes multiple distinct hazards (electrical sparking/power lines and flooding) occurring simultaneously, making the primary incident type unclear. Specific location details and people affected are missing. Flagged for coordinator review.",
+      "confidence": "LOW"
+    },
+    "type_match": false,
+    "count_match": true
+  },
+  {
+    "id": "EN-10",
+    "group": "C_English",
+    "language": "English",
+    "input": "Urgent help required immediately, situation is getting worse.",
+    "expected": {
+      "incident_type": "UNKNOWN",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.048,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 405,
+    "output_tokens": 174,
+    "total_tokens": 579,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "UNKNOWN",
+      "location": {
+        "raw_text": "UNKNOWN",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "incident_type",
+        "location",
+        "people_affected",
+        "specific details of the emergency"
+      ],
+      "summary": "Urgent assistance requested with no specific details provided about the nature or location of the emergency.",
+      "reasoning": "The report states urgency and worsening situation, but lacks any details regarding the incident type, location, or number of people affected.",
+      "confidence": "LOW"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EDGE-01",
+    "group": "Edge_Missing",
+    "language": "English",
+    "input": "Help needed right away, please send someone.",
+    "expected": {
+      "incident_type": "UNKNOWN",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.083,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 403,
+    "output_tokens": 180,
+    "total_tokens": 583,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "UNKNOWN",
+      "location": {
+        "raw_text": "UNKNOWN",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "incident_type",
+        "location",
+        "people_affected"
+      ],
+      "summary": "The user requested immediate help without providing any details regarding the emergency type or location.",
+      "reasoning": "The report lacks all critical details including the nature of the emergency and the location. Urgency is set to CRITICAL due to the desperate plea for help, but confidence is LOW because no actionable data is provided.",
+      "confidence": "LOW"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EDGE-02",
+    "group": "Edge_Contradiction",
+    "language": "Bangla",
+    "input": "একটি বাড়িতে আগুন লেগেছে। আগুন লাগেনি, শুধু ধোঁয়া হচ্ছে।",
+    "expected": {
+      "incident_type": "UNKNOWN",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.209,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 409,
+    "output_tokens": 200,
+    "total_tokens": 609,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "UNKNOWN",
+      "location": {
+        "raw_text": "একটি বাড়িতে",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "UNKNOWN",
+      "missing_information": [
+        "exact_location",
+        "contact_number",
+        "nature_of_emergency"
+      ],
+      "summary": "Report contains contradictory statements regarding a fire breaking out versus only smoke.",
+      "reasoning": "The report states both 'একটি বাড়িতে আগুন লেগেছে' (a fire broke out in a house) and 'আগুন লাগেনি, শুধু ধোঁয়া হচ্ছে' (no fire, only smoke). Due to this direct contradiction, the incident type is set to UNKNOWN and confidence to LOW for coordinator review.",
+      "confidence": "LOW"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EDGE-03",
+    "group": "Edge_MultiIncident",
+    "language": "English",
+    "input": "A flood has damaged houses, and a nearby building is also on fire.",
+    "expected": {
+      "incident_type": "OTHER",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.009,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 409,
+    "output_tokens": 162,
+    "total_tokens": 571,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "UNKNOWN",
+      "location": {
+        "raw_text": "",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "location",
+        "people_affected",
+        "contact_information"
+      ],
+      "summary": "Multiple distinct incidents reported together: a flood has damaged houses and a nearby building is on fire.",
+      "reasoning": "The report contains multiple distinct incidents (flood and fire), requiring coordinator review. Location and affected person count are missing.",
+      "confidence": "HIGH"
+    },
+    "type_match": false,
+    "count_match": true
+  },
+  {
+    "id": "EDGE-04",
+    "group": "Edge_AmbiguousCount",
+    "language": "English",
+    "input": "Several people are injured after a wall fell down.",
+    "expected": {
+      "incident_type": "ACCIDENT",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.074,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 404,
+    "output_tokens": 183,
+    "total_tokens": 587,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "UNKNOWN",
+      "missing_information": [
+        "location",
+        "number of people affected",
+        "current status of victims"
+      ],
+      "summary": "Several people are injured following a wall collapse, but no specific location or exact casualty count is provided.",
+      "reasoning": "The incident involves a structural collapse resulting in injuries, classifying it as an ACCIDENT. The affected person count is set to null because the report uses vague terms ('several people'). Location details are completely missing.",
+      "confidence": "LOW"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EDGE-05",
+    "group": "Edge_SomeoneInjured",
+    "language": "English",
+    "input": "Road accident near the market. Someone is injured.",
+    "expected": {
+      "incident_type": "ACCIDENT",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.098,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 404,
+    "output_tokens": 194,
+    "total_tokens": 598,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "ACCIDENT",
+      "location": {
+        "raw_text": "near the market",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "MEDIUM",
+      "missing_information": [
+        "exact location",
+        "district",
+        "division",
+        "number of people injured",
+        "severity of injuries"
+      ],
+      "summary": "A road accident occurred near the market with someone reported injured.",
+      "reasoning": "The report indicates a road accident and mentions an injured person, but the number of affected people is vague ('Someone') and specific location details such as district and division are missing. Urgency is set to MEDIUM based on potential injury.",
+      "confidence": "MEDIUM"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "EDGE-06",
+    "group": "Edge_UnsupportedLoc",
+    "language": "English",
+    "input": "Fire near the big market.",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.063,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 400,
+    "output_tokens": 197,
+    "total_tokens": 597,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "near the big market",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "HIGH",
+      "missing_information": [
+        "specific location",
+        "district",
+        "division",
+        "number of people affected",
+        "status of injuries or entrapment"
+      ],
+      "summary": "A fire has been reported near a big market, but specific location details and casualty information are missing.",
+      "reasoning": "The report indicates a fire ('Fire near the big market'), which is inherently high urgency, but lacks specific geographic data (district/division/exact area) and any details regarding people affected.",
+      "confidence": "MEDIUM"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "REP-01",
+    "group": "Edge_Repeat",
+    "language": "Banglish",
+    "input": "Amader building e agun lagse, onek smoke hocche. 2nd floor e lokjon atka porse.",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.362,
+    "attempts": 2,
+    "error_codes": [
+      "HTTP_503"
+    ],
+    "prompt_tokens": 421,
+    "output_tokens": 217,
+    "total_tokens": 638,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "Amader building",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "exact location",
+        "district",
+        "division",
+        "exact number of people trapped"
+      ],
+      "summary": "Fire reported in a building with heavy smoke and people trapped on the 2nd floor.",
+      "reasoning": "The report indicates an active fire ('agun lagse') with heavy smoke and people trapped on the 2nd floor, which represents a critical life-safety situation. However, no specific geographic location (district, area, or address) is provided, and the exact number of trapped people is not specified (hence people_affected is null).",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  },
+  {
+    "id": "REP-02",
+    "group": "Edge_Repeat",
+    "language": "Banglish",
+    "input": "Amader building e agun lagse, onek smoke hocche. 2nd floor e lokjon atka porse.",
+    "expected": {
+      "incident_type": "FIRE",
+      "people_affected": null,
+      "has_specific_location": false
+    },
+    "ok": true,
+    "elapsed": 1.103,
+    "attempts": 1,
+    "error_codes": [],
+    "prompt_tokens": 421,
+    "output_tokens": 227,
+    "total_tokens": 648,
+    "json_valid": true,
+    "schema_errors": [],
+    "output": {
+      "incident_type": "FIRE",
+      "location": {
+        "raw_text": "Amader building",
+        "division": null,
+        "district": null,
+        "area": null
+      },
+      "people_affected": null,
+      "urgency": "CRITICAL",
+      "missing_information": [
+        "specific location",
+        "district",
+        "division",
+        "exact number of people trapped"
+      ],
+      "summary": "A fire has broken out in a building with heavy smoke, and people are trapped on the 2nd floor.",
+      "reasoning": "The report explicitly states 'agun lagse' (fire broke out) and '2nd floor e lokjon atka porse' (people are trapped on the 2nd floor) with heavy smoke, indicating a critical emergency. The exact number of trapped people is not specified (only 'lokjon', meaning people), so people_affected is set to null.",
+      "confidence": "HIGH"
+    },
+    "type_match": true,
+    "count_match": true
+  }
+]

@@ -11,35 +11,67 @@ import {
   PhoneCall,
   ShieldAlert,
 } from "lucide-react";
-import { demoDataService } from "../shared/services/demoDataService";
-import { DisasterCategory, PriorityLevel } from "../shared/types/demo";
+import { caseService, CreateCaseInput } from "../shared/services/caseService";
+import { DisasterCategory } from "../shared/types/case";
+import { useAuth } from "../shared/contexts/useAuth";
 
 export const ReportEmergencyPage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   // Form state
   const [reporterName, setReporterName] = useState("");
   const [contactNumber, setContactNumber] = useState("");
   const [category, setCategory] = useState<DisasterCategory>("flood");
   const [locationName, setLocationName] = useState("");
+  const [district, setDistrict] = useState("Feni");
+  const [latitude, setLatitude] = useState<string>("23.0159");
+  const [longitude, setLongitude] = useState<string>("91.3976");
   const [peopleAffected, setPeopleAffected] = useState<number>(1);
-  const [priority, setPriority] = useState<PriorityLevel>("HIGH");
   const [description, setDescription] = useState("");
 
   // Validation & Submission state
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submittedTrackingId, setSubmittedTrackingId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedResult, setSubmittedResult] = useState<{
+    reference: string;
+    trackingToken: string;
+  } | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Approximate default coordinates by Bangladesh district
+  const districtCoordinates: Record<string, [number, number]> = {
+    Feni: [23.0159, 91.3976],
+    Sylhet: [24.8949, 91.8687],
+    Kurigram: [25.8072, 89.6295],
+    Dhaka: [23.8103, 90.4125],
+    Chittagong: [22.3569, 91.7832],
+    Sunamganj: [25.0658, 91.4073],
+    "Cox's Bazar": [21.4272, 92.0058],
+    Khulna: [22.8456, 89.5403],
+    Barisal: [22.7010, 90.3535],
+    Rangpur: [25.7439, 89.2752],
+    Rajshahi: [24.3636, 88.6241],
+  };
+
+  const handleDistrictChange = (selected: string) => {
+    setDistrict(selected);
+    if (districtCoordinates[selected]) {
+      setLatitude(districtCoordinates[selected][0].toString());
+      setLongitude(districtCoordinates[selected][1].toString());
+    }
+  };
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
 
-    // Contact number validation: Bangladesh 11 digits starting with 01
+    // Contact number validation: Bangladesh 11 digits starting with 01[3-9]
     const cleanPhone = contactNumber.replace(/\s+/g, "");
     if (!cleanPhone) {
       errs.contactNumber = "Contact phone number is required";
-    } else if (!/^01\d{9}$/.test(cleanPhone)) {
+    } else if (!/^01[3-9]\d{8}$/.test(cleanPhone)) {
       errs.contactNumber = "Enter a valid 11-digit Bangladesh phone number (e.g. 01712345678)";
     }
 
@@ -55,54 +87,106 @@ export const ReportEmergencyPage: React.FC = () => {
       errs.peopleAffected = "At least 1 person affected";
     }
 
+    const latNum = parseFloat(latitude);
+    const lngNum = parseFloat(longitude);
+    if (isNaN(latNum) || latNum < 20.0 || latNum > 27.0) {
+      errs.latitude = "Valid Bangladesh latitude required (approx 20.0 - 27.0)";
+    }
+    if (isNaN(lngNum) || lngNum < 88.0 || lngNum > 93.0) {
+      errs.longitude = "Valid Bangladesh longitude required (approx 88.0 - 93.0)";
+    }
+
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) {
       return;
     }
 
-    const newCase = demoDataService.createCase({
-      reporterName: reporterName || "Anonymous",
-      contactNumber,
-      category,
-      locationName,
-      peopleAffected: Number(peopleAffected),
-      priority,
-      description,
-    });
+    setSubmitting(true);
+    setSubmitError(null);
 
-    setSubmittedTrackingId(newCase.trackingId);
+    try {
+      const payload: CreateCaseInput = {
+        disasterType: category,
+        originalMessage: description.trim(),
+        location: {
+          lat: parseFloat(latitude),
+          lng: parseFloat(longitude),
+          geohash: null,
+          source: "ADDRESS_ONLY",
+          accuracy_m: null,
+          division: district,
+          district,
+          upazila: "",
+          union: "",
+          address_text: locationName.trim(),
+          landmark: "",
+        },
+        peopleAffected: {
+          total: Number(peopleAffected),
+          children: 0,
+          elderly: 0,
+          disabled: 0,
+          medical_details: "",
+        },
+        helpNeeded: [category],
+        contact: {
+          name: reporterName.trim() || (user?.displayName ?? "Anonymous"),
+          phone: contactNumber.replace(/\s+/g, ""),
+          alternate_contact: "",
+        },
+        isDemo: false,
+      };
+
+      const result = await caseService.createCase(payload, user);
+
+      setSubmittedResult({
+        reference: result.reference,
+        trackingToken: result.trackingToken,
+      });
+    } catch (err) {
+      console.error("[ReportEmergencyPage] Firestore write error:", err);
+      const errMsg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err && typeof (err as { message: unknown }).message === "string"
+          ? (err as { message: string }).message
+          : "An error occurred while transmitting your report to Cloud Firestore.";
+      setSubmitError(errMsg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCopy = () => {
-    if (submittedTrackingId) {
-      navigator.clipboard.writeText(submittedTrackingId);
+    if (submittedResult) {
+      navigator.clipboard.writeText(submittedResult.reference);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
   };
 
   const resetForm = () => {
-    setSubmittedTrackingId(null);
+    setSubmittedResult(null);
     setReporterName("");
     setContactNumber("");
     setCategory("flood");
     setLocationName("");
     setPeopleAffected(1);
-    setPriority("HIGH");
     setDescription("");
+    setSubmitError(null);
     setErrors({});
   };
 
   // Success Confirmation Screen
-  if (submittedTrackingId) {
+  if (submittedResult) {
     return (
       <div className="max-w-xl mx-auto py-6 space-y-6">
-        <div className="bg-surface border border-border p-6 rounded-panel space-y-5 text-center">
+        <div className="bg-surface border border-border p-6 rounded-[6px] space-y-5 text-center">
           <div className="w-12 h-12 bg-success/20 text-success rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 size={28} strokeWidth={2.5} />
           </div>
@@ -116,13 +200,13 @@ export const ReportEmergencyPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Tracking ID Box */}
+          {/* Reference ID Box */}
           <div className="bg-bg border border-border p-4 rounded space-y-2">
             <span className="text-xs text-ink-faint block uppercase tracking-wider font-semibold">
-              {t("form.trackingIdLabel")}
+              Public Case Reference
             </span>
             <div className="text-2xl font-mono font-bold text-navy-900 tracking-widest">
-              {submittedTrackingId}
+              {submittedResult.reference}
             </div>
             <button
               type="button"
@@ -143,11 +227,24 @@ export const ReportEmergencyPage: React.FC = () => {
             </button>
           </div>
 
+          {/* Unguessable Tracking Token Notice */}
+          <div className="text-left text-xs bg-navy-100 p-3 rounded border border-border space-y-1">
+            <span className="font-semibold text-navy-900 block">
+              Secure Tracking Token:
+            </span>
+            <p className="font-mono text-[11px] text-ink break-all">
+              {submittedResult.trackingToken}
+            </p>
+            <p className="text-[10px] text-ink-faint mt-1">
+              Save this tracking token or bookmark the link below. Tracking is cryptographically protected without exposing your contact information.
+            </p>
+          </div>
+
           {/* Actions */}
           <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
             <button
               type="button"
-              onClick={() => navigate(`/track?id=${submittedTrackingId}`)}
+              onClick={() => navigate(`/track?token=${submittedResult.trackingToken}`)}
               className="inline-flex items-center justify-center gap-1.5 bg-action-orange text-surface px-5 py-2.5 rounded text-xs font-semibold hover:opacity-95 transition"
             >
               <Search size={14} strokeWidth={2} />
@@ -201,8 +298,19 @@ export const ReportEmergencyPage: React.FC = () => {
         <span>{t("app.emergencyNotice")}</span>
       </div>
 
+      {/* Submission Error Banner */}
+      {submitError && (
+        <div className="bg-critical/10 border border-critical/30 p-3.5 rounded flex items-start gap-2.5 text-xs text-critical">
+          <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <div>
+            <span className="font-semibold block">Submission Error:</span>
+            <span>{submitError}</span>
+          </div>
+        </div>
+      )}
+
       {/* Main Form */}
-      <form onSubmit={handleSubmit} className="bg-surface border border-border p-5 sm:p-6 rounded-panel space-y-5">
+      <form onSubmit={handleSubmit} className="bg-surface border border-border p-5 sm:p-6 rounded-[6px] space-y-5">
         {/* Category Selection */}
         <div>
           <label className="block text-xs font-semibold text-navy-900 mb-1.5">
@@ -223,8 +331,25 @@ export const ReportEmergencyPage: React.FC = () => {
           </select>
         </div>
 
-        {/* Location & People Affected */}
+        {/* District & Location */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-navy-900 mb-1.5">
+              District <span className="text-critical">*</span>
+            </label>
+            <select
+              value={district}
+              onChange={(e) => handleDistrictChange(e.target.value)}
+              className="w-full py-2 px-3 text-xs bg-bg border border-border rounded text-ink font-medium"
+            >
+              {Object.keys(districtCoordinates).map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="sm:col-span-2">
             <label className="block text-xs font-semibold text-navy-900 mb-1.5">
               {t("form.locationName")} <span className="text-critical">*</span>
@@ -242,22 +367,55 @@ export const ReportEmergencyPage: React.FC = () => {
               <p className="text-[11px] text-critical mt-1">{errors.locationName}</p>
             )}
           </div>
+        </div>
 
+        {/* Coordinates Inputs */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-bg p-3 rounded border border-border">
           <div>
-            <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-              {t("form.peopleAffected")} <span className="text-critical">*</span>
+            <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+              Latitude (Auto-filled / GPS)
             </label>
             <input
-              type="number"
-              min={1}
-              value={peopleAffected}
-              onChange={(e) => setPeopleAffected(Math.max(1, parseInt(e.target.value, 10) || 1))}
-              className="w-full py-2 px-3 text-xs bg-bg border border-border rounded text-ink font-mono tabular-nums"
+              type="text"
+              value={latitude}
+              onChange={(e) => setLatitude(e.target.value)}
+              className="w-full py-1.5 px-2.5 text-xs bg-surface border border-border rounded font-mono"
             />
-            {errors.peopleAffected && (
-              <p className="text-[11px] text-critical mt-1">{errors.peopleAffected}</p>
+            {errors.latitude && (
+              <p className="text-[10px] text-critical mt-0.5">{errors.latitude}</p>
             )}
           </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-ink-muted mb-1">
+              Longitude (Auto-filled / GPS)
+            </label>
+            <input
+              type="text"
+              value={longitude}
+              onChange={(e) => setLongitude(e.target.value)}
+              className="w-full py-1.5 px-2.5 text-xs bg-surface border border-border rounded font-mono"
+            />
+            {errors.longitude && (
+              <p className="text-[10px] text-critical mt-0.5">{errors.longitude}</p>
+            )}
+          </div>
+        </div>
+
+        {/* People Affected */}
+        <div>
+          <label className="block text-xs font-semibold text-navy-900 mb-1.5">
+            {t("form.peopleAffected")} <span className="text-critical">*</span>
+          </label>
+          <input
+            type="number"
+            min={1}
+            value={peopleAffected}
+            onChange={(e) => setPeopleAffected(Math.max(1, parseInt(e.target.value, 10) || 1))}
+            className="w-full py-2 px-3 text-xs bg-bg border border-border rounded text-ink font-mono tabular-nums"
+          />
+          {errors.peopleAffected && (
+            <p className="text-[11px] text-critical mt-1">{errors.peopleAffected}</p>
+          )}
         </div>
 
         {/* Reporter Name & Contact Number */}
@@ -297,33 +455,6 @@ export const ReportEmergencyPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Priority Selection */}
-        <div>
-          <label className="block text-xs font-semibold text-navy-900 mb-1.5">
-            {t("form.priority")}
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {(["CRITICAL", "HIGH", "MEDIUM", "LOW"] as PriorityLevel[]).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPriority(p)}
-                className={`py-2 px-3 text-xs rounded border transition font-medium text-center ${
-                  priority === p
-                    ? p === "CRITICAL"
-                      ? "bg-critical text-surface border-critical font-bold"
-                      : p === "HIGH"
-                      ? "bg-action-orange text-surface border-action-orange font-bold"
-                      : "bg-navy-900 text-surface border-navy-900 font-bold"
-                    : "bg-bg text-ink hover:bg-navy-100 border-border"
-                }`}
-              >
-                {t(`priority.${p}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* Description */}
         <div>
           <label className="block text-xs font-semibold text-navy-900 mb-1.5">
@@ -347,10 +478,20 @@ export const ReportEmergencyPage: React.FC = () => {
         <div className="pt-3 border-t border-border flex items-center justify-end">
           <button
             type="submit"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-action-orange text-surface px-6 py-2.5 rounded text-xs sm:text-sm font-semibold hover:opacity-95 transition"
+            disabled={submitting}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-action-orange text-surface px-6 py-2.5 rounded text-xs sm:text-sm font-semibold hover:opacity-95 transition disabled:opacity-50"
           >
-            <AlertCircle size={16} strokeWidth={2} />
-            <span>{t("form.submit")}</span>
+            {submitting ? (
+              <>
+                <div className="w-4 h-4 border-2 border-surface border-t-transparent rounded-full animate-spin" />
+                <span>Submitting to Firestore...</span>
+              </>
+            ) : (
+              <>
+                <AlertCircle size={16} strokeWidth={2} />
+                <span>{t("form.submit")}</span>
+              </>
+            )}
           </button>
         </div>
       </form>

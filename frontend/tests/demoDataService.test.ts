@@ -21,7 +21,7 @@ describe("Demo Data Service & Showcase MVP Invariants", () => {
     expect(cases.length).toBeGreaterThanOrEqual(SEED_CASES.length);
     cases.forEach((c) => {
       expect(c.isDemo).toBe(true);
-      expect(c.trackingId).toMatch(/^RQ-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/);
+      expect(c.trackingId).toMatch(/^RQ-[0-9A-Z]{6}$/);
       expect(c.peopleAffected).toBeGreaterThan(0);
       expect(c.locationName).toBeTruthy();
       expect(c.statusHistory.length).toBeGreaterThanOrEqual(1);

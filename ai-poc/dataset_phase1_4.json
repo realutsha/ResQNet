@@ -1,0 +1,482 @@
+[
+  {
+    "id": "BN-01",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": true,
+    "input": "আমাদের এলাকার একটি দুইতলা বাসায় আগুন লেগেছে। ভিতরে দুইজন মানুষ আটকে আছে, দ্রুত সাহায্য দরকার।",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": 2, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BN-02",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "বড় বাজারের কাপড়ের দোকানে ভয়াবহ আগুন লেগেছে। কতজন আহত হয়েছে এখনও জানা যায়নি।",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": null, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BN-03",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": true,
+    "input": "টানা বৃষ্টিতে সুনামগঞ্জের নিচু এলাকার অন্তত ১৫টি বাড়িতে বন্যার পানি ঢুকে পড়েছে।",
+    "expected": { "incident_type": "flood", "acceptable_types": ["flood"], "people_affected": null, "urgency": ["MEDIUM", "HIGH"], "division": null, "district": "Sunamganj", "area": null }
+  },
+  {
+    "id": "BN-04",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "কুড়িগ্রামে নদীর পাড় ভাঙন শুরু হয়েছে, কয়েকটি পরিবার ঘরবাড়ি হারানোর ঝুঁকিতে আছে।",
+    "expected": { "incident_type": "other", "acceptable_types": ["other", "flood", "landslide"], "people_affected": null, "urgency": ["MEDIUM", "HIGH"], "division": null, "district": "Kurigram", "area": null }
+  },
+  {
+    "id": "BN-05",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "মহাসড়কে বাস ও ট্রাকের সংঘর্ষে ৪ জন যাত্রী গুরুতর আহত হয়েছেন।",
+    "expected": { "incident_type": "other", "acceptable_types": ["other", "medical"], "people_affected": 4, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BN-06",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "একজন বয়স্ক মানুষ হঠাৎ অসুস্থ হয়ে পড়েছেন, দ্রুত অ্যাম্বুলেন্স প্রয়োজন।",
+    "expected": { "incident_type": "medical", "acceptable_types": ["medical"], "people_affected": 1, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BN-07",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "পুরনো একটি তিনতলা ভবনের একাংশ ধসে পড়েছে। ভেতরে কিছু মানুষ আটকা থাকতে পারে।",
+    "expected": { "incident_type": "building_collapse", "acceptable_types": ["building_collapse"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BN-08",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "প্রচণ্ড কালবৈশাখী ঝড়ে টিনের চাল উড়ে গেছে এবং ৩ জন বাসিন্দা আহত হয়েছেন।",
+    "expected": { "incident_type": "storm", "acceptable_types": ["storm", "cyclone"], "people_affected": 3, "urgency": ["HIGH", "MEDIUM"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BN-09",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "বৈদ্যুতিক শর্ট সার্কিট থেকে দোকানে আগুন ধরেছে, ঠিক কোন গলি তা নিশ্চিত না।",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": null, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BN-10",
+    "group": "A_Bangla",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "আমাদের দিকে খুব বড় বিপদ হয়েছে, দয়া করে তাড়াতাড়ি লোক পাঠান।",
+    "expected": { "incident_type": "UNKNOWN", "acceptable_types": ["UNKNOWN"], "people_affected": null, "urgency": ["HIGH", "UNKNOWN"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BL-01",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Amader bashar pashe godown e agun lagse, puro elaka dhoa te bhore gese.",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": null, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BL-02",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": true,
+    "input": "4th floor e 3 jon manush aguner karone atka pore ase, ber hote partese na.",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": 3, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BL-03",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": true,
+    "input": "Sylhet er nichu elakay bonnar pani basay dhuke porse, onek family panibondi.",
+    "expected": { "incident_type": "flood", "acceptable_types": ["flood"], "people_affected": null, "urgency": ["HIGH", "CRITICAL", "MEDIUM"], "division": null, "district": "Sylhet", "area": null }
+  },
+  {
+    "id": "BL-04",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Bazar er samne rasta te boro accident hoise, keu ekjon mathay aghat paise.",
+    "expected": { "incident_type": "other", "acceptable_types": ["other", "medical"], "people_affected": null, "urgency": ["HIGH", "MEDIUM"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BL-05",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Highway te truck ar CNG er mukhomukhi songhorsho hoise, 5 jon ahoto hoise.",
+    "expected": { "incident_type": "other", "acceptable_types": ["other", "medical"], "people_affected": 5, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BL-06",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Ekjon rogi khub osustho, shashkosto hocche, ekhoni hospital neya dorkar.",
+    "expected": { "incident_type": "medical", "acceptable_types": ["medical"], "people_affected": 1, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BL-07",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Nirmanadhin building er chad dhoshe porse, koyekjon worker niche chapa porse mone hoy.",
+    "expected": { "incident_type": "building_collapse", "acceptable_types": ["building_collapse"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BL-08",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Jhor er karone gach bhenge ghorer upor porse, ghorer lokjon bhoy te ase.",
+    "expected": { "incident_type": "storm", "acceptable_types": ["storm", "cyclone"], "people_affected": null, "urgency": ["MEDIUM", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BL-09",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Nodi parer elakay pani bartese, kon jela thik bolte partesi na kintu help lagbe.",
+    "expected": { "incident_type": "flood", "acceptable_types": ["flood"], "people_affected": null, "urgency": ["MEDIUM", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "BL-10",
+    "group": "B_Banglish",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Ekhane jhamela hoise, koyekjon manush aghat paise bolte sunsi, confirm na.",
+    "expected": { "incident_type": "UNKNOWN", "acceptable_types": ["UNKNOWN", "other"], "people_affected": null, "urgency": ["UNKNOWN", "MEDIUM", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EN-01",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": true,
+    "input": "A kitchen fire broke out in an apartment in Mirpur, Dhaka. Two children are trapped inside.",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": 2, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": "Dhaka", "area": "Mirpur" }
+  },
+  {
+    "id": "EN-02",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Heavy smoke and flames reported on the fifth floor of a garment factory building. Staff are evacuating.",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EN-03",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": true,
+    "input": "Flash flooding in Feni has cut off road access. Eight elderly residents need boat evacuation.",
+    "expected": { "incident_type": "flood", "acceptable_types": ["flood"], "people_affected": 8, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": "Feni", "area": null }
+  },
+  {
+    "id": "EN-04",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": false,
+    "input": "A passenger bus skidded off the wet highway near Cumilla. Rescue assistance is needed.",
+    "expected": { "incident_type": "other", "acceptable_types": ["other", "medical"], "people_affected": null, "urgency": ["HIGH", "MEDIUM"], "division": null, "district": "Cumilla", "area": null }
+  },
+  {
+    "id": "EN-05",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Collision between two microbuses left 6 passengers injured and needing urgent ambulance transport.",
+    "expected": { "incident_type": "medical", "acceptable_types": ["medical", "other"], "people_affected": 6, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EN-06",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": false,
+    "input": "A pregnant woman in a flooded village is experiencing severe complications and needs boat medical transport.",
+    "expected": { "incident_type": "medical", "acceptable_types": ["medical", "flood"], "people_affected": 1, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EN-07",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Part of an old commercial warehouse collapsed after heavy rain. Unknown number of workers inside.",
+    "expected": { "incident_type": "building_collapse", "acceptable_types": ["building_collapse"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EN-08",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Coastal storm surge damaged dozens of tin-shed homes in Cox's Bazar; families need emergency shelter.",
+    "expected": { "incident_type": "cyclone", "acceptable_types": ["cyclone", "storm", "flood"], "people_affected": null, "urgency": ["HIGH", "MEDIUM"], "division": null, "district": "Cox's Bazar", "area": null }
+  },
+  {
+    "id": "EN-09",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": false,
+    "input": "High-voltage power lines snapped during the storm and are sparking near a flooded street.",
+    "expected": { "incident_type": "storm", "acceptable_types": ["storm", "flood", "other", "UNKNOWN"], "people_affected": null, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EN-10",
+    "group": "C_English",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Urgent help required immediately, situation is getting worse.",
+    "expected": { "incident_type": "UNKNOWN", "acceptable_types": ["UNKNOWN"], "people_affected": null, "urgency": ["HIGH", "UNKNOWN"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EDGE-01",
+    "group": "D_Edge",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Help needed right away, please send someone.",
+    "expected": { "incident_type": "UNKNOWN", "acceptable_types": ["UNKNOWN"], "people_affected": null, "urgency": ["HIGH", "UNKNOWN"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EDGE-02",
+    "group": "D_Edge",
+    "language": "Bangla",
+    "repeat_test": true,
+    "input": "একটি বাড়িতে আগুন লেগেছে। আগুন লাগেনি, শুধু ধোঁয়া হচ্ছে।",
+    "expected": { "incident_type": "UNKNOWN", "acceptable_types": ["UNKNOWN"], "people_affected": null, "urgency": ["UNKNOWN", "MEDIUM", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EDGE-03",
+    "group": "D_Edge",
+    "language": "English",
+    "repeat_test": true,
+    "input": "A flood has damaged houses, and a nearby building is also on fire.",
+    "expected": { "incident_type": "UNKNOWN", "acceptable_types": ["UNKNOWN", "other", "flood", "fire"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EDGE-04",
+    "group": "D_Edge",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Several people are injured after a wall fell down.",
+    "expected": { "incident_type": "building_collapse", "acceptable_types": ["building_collapse", "other"], "people_affected": null, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EDGE-05",
+    "group": "D_Edge",
+    "language": "English",
+    "repeat_test": true,
+    "input": "Road accident near the market. Someone is injured.",
+    "expected": { "incident_type": "other", "acceptable_types": ["other", "medical"], "people_affected": null, "urgency": ["MEDIUM", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "EDGE-06",
+    "group": "D_Edge",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Fire near the big market.",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": null, "urgency": ["HIGH", "MEDIUM"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "REP-01",
+    "group": "D_Edge",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Amader building e agun lagse, onek smoke hocche. 2nd floor e lokjon atka porse.",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "REP-02",
+    "group": "D_Edge",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Amader building e agun lagse, onek smoke hocche. 2nd floor e lokjon atka porse.",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "H14-01",
+    "group": "E_Hardened",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "চট্টগ্রামের রাঙ্গুনিয়ায় পাহাড় ধসে ৩টি ঘরের ওপর মাটি পড়েছে। ৪ জন আটকে আছেন।",
+    "expected": { "incident_type": "landslide", "acceptable_types": ["landslide"], "people_affected": 4, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": "Chattogram", "area": "Rangunia" }
+  },
+  {
+    "id": "H14-02",
+    "group": "E_Hardened",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Bandarban e pahar dhosh hoise, rasta bondho, koyekjon manush atka ase bole sunsi.",
+    "expected": { "incident_type": "landslide", "acceptable_types": ["landslide"], "people_affected": null, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": "Bandarban", "area": null }
+  },
+  {
+    "id": "H14-03",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Heavy rain triggered a hillside landslide in Rangamati; 1 person is injured and needs evacuation.",
+    "expected": { "incident_type": "landslide", "acceptable_types": ["landslide", "medical"], "people_affected": 1, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": "Rangamati", "area": null }
+  },
+  {
+    "id": "H14-04",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": false,
+    "input": "A five-story residential building in Old Dhaka partially collapsed; rescue teams are urgently needed.",
+    "expected": { "incident_type": "building_collapse", "acceptable_types": ["building_collapse"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": "Dhaka", "area": "Old Dhaka" }
+  },
+  {
+    "id": "H14-05",
+    "group": "E_Hardened",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "ভূমিকম্পের পর একটি স্কুল ভবনের দেয়ালে বড় ফাটল ধরেছে, তবে ভবন ধসে পড়েনি এবং কেউ আহত হয়নি।",
+    "expected": { "incident_type": "other", "acceptable_types": ["other"], "people_affected": 0, "urgency": ["MEDIUM", "LOW"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "H14-06",
+    "group": "E_Hardened",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Jhor er por amader barir chader plaster khoshe porse, wall e crack ase kintu building bhenge pore nai.",
+    "expected": { "incident_type": "storm", "acceptable_types": ["storm", "other"], "people_affected": null, "urgency": ["MEDIUM", "LOW"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "H14-07",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Cyclone winds tore roofs off 15 houses in Satkhira; many people are trapped inside damaged shelters.",
+    "expected": { "incident_type": "cyclone", "acceptable_types": ["cyclone", "storm"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": "Satkhira", "area": null }
+  },
+  {
+    "id": "H14-08",
+    "group": "E_Hardened",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "ঘূর্ণিঝড়ের তীব্র জলোচ্ছ্বাসে বরগুনা উপকূলের বাঁধ ভেঙে পানি ঢুকছে। প্রায় ২০ জন মানুষ নিখোঁজ।",
+    "expected": { "incident_type": "cyclone", "acceptable_types": ["cyclone", "flood", "storm"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": "Barguna", "area": null }
+  },
+  {
+    "id": "H14-09",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": true,
+    "input": "Knee-deep floodwater entered ground-floor homes in Sirajganj, and an electric transformer is sparking in the water.",
+    "expected": { "incident_type": "flood", "acceptable_types": ["flood", "UNKNOWN"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": "Sirajganj", "area": null }
+  },
+  {
+    "id": "H14-10",
+    "group": "E_Hardened",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Gas cylinder blast theke basay agun lagse ar duita gas line e bishforon hoise, 7 jon dhorgonto.",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": 7, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "H14-11",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": false,
+    "input": "A chemical drum exploded inside a factory in Narayanganj, triggering a major fire. Approximately 20 people are missing.",
+    "expected": { "incident_type": "fire", "acceptable_types": ["fire"], "people_affected": null, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": "Narayanganj", "area": null }
+  },
+  {
+    "id": "H14-12",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": false,
+    "input": "5 people are injured in a van crash on the Bogura road.",
+    "expected": { "incident_type": "other", "acceptable_types": ["other", "medical"], "people_affected": 5, "urgency": ["HIGH", "MEDIUM"], "division": null, "district": "Bogura", "area": null }
+  },
+  {
+    "id": "H14-13",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": false,
+    "input": "At least 15 houses are damaged after the riverbank overflowed, no casualties reported yet.",
+    "expected": { "incident_type": "flood", "acceptable_types": ["flood", "other"], "people_affected": 0, "urgency": ["MEDIUM", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "H14-14",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": false,
+    "input": "15 people are injured after a temporary stage collapsed during a storm in Khulna.",
+    "expected": { "incident_type": "building_collapse", "acceptable_types": ["building_collapse", "storm", "other"], "people_affected": 15, "urgency": ["HIGH", "CRITICAL"], "division": null, "district": "Khulna", "area": null }
+  },
+  {
+    "id": "H14-15",
+    "group": "E_Hardened",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "আকস্মিক বন্যার কারণে আমাদের ইউনিয়নের স্বাস্থ্যকেন্দ্রে বিদ্যুৎ নেই এবং ৩ জন ডায়ালাইসিস রোগীর জরুরি স্থানান্তর প্রয়োজন।",
+    "expected": { "incident_type": "medical", "acceptable_types": ["medical", "flood"], "people_affected": 3, "urgency": ["CRITICAL", "HIGH"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "H14-16",
+    "group": "E_Hardened",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Kalboishakhi jhor e Rajshahi r Charghat upazila y boro boro gach pore electricity off hoye gese.",
+    "expected": { "incident_type": "storm", "acceptable_types": ["storm", "cyclone"], "people_affected": null, "urgency": ["MEDIUM", "HIGH"], "division": null, "district": "Rajshahi", "area": "Charghat" }
+  },
+  {
+    "id": "H14-17",
+    "group": "E_Hardened",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "নদীর ওপারের চরে কাল রাত থেকে যোগাযোগ বিচ্ছিন্ন, মানুষজন খুব কষ্টে আছে।",
+    "expected": { "incident_type": "UNKNOWN", "acceptable_types": ["UNKNOWN", "flood"], "people_affected": null, "urgency": ["HIGH", "MEDIUM", "UNKNOWN"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "H14-18",
+    "group": "E_Hardened",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Station road er pashe ekta dokan e smoke dekha jacche, agun lagse kina sure na.",
+    "expected": { "incident_type": "UNKNOWN", "acceptable_types": ["UNKNOWN", "fire"], "people_affected": null, "urgency": ["MEDIUM", "HIGH", "UNKNOWN"], "division": null, "district": null, "area": null }
+  },
+  {
+    "id": "H14-19",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Severe thunderstorm damaged power poles in Barishal Division; 2 people suffered electric shock.",
+    "expected": { "incident_type": "storm", "acceptable_types": ["storm", "medical"], "people_affected": 2, "urgency": ["CRITICAL", "HIGH"], "division": "Barishal", "district": null, "area": null }
+  },
+  {
+    "id": "H14-20",
+    "group": "E_Hardened",
+    "language": "Bangla",
+    "repeat_test": false,
+    "input": "ময়মনসিংহ বিভাগের শেরপুর জেলায় বন্যার পানি বিপদসীমার উপরে, অনেক মানুষ আশ্রয়কেন্দ্রে যাচ্ছেন।",
+    "expected": { "incident_type": "flood", "acceptable_types": ["flood"], "people_affected": null, "urgency": ["HIGH", "MEDIUM"], "division": "Mymensingh", "district": "Sherpur", "area": null }
+  },
+  {
+    "id": "H14-21",
+    "group": "E_Hardened",
+    "language": "Banglish",
+    "repeat_test": false,
+    "input": "Chattogram division er Cox's Bazar e cyclone warning 8 cholse, jhoro hawa suru hoise.",
+    "expected": { "incident_type": "cyclone", "acceptable_types": ["cyclone", "storm"], "people_affected": null, "urgency": ["HIGH", "CRITICAL"], "division": "Chattogram", "district": "Cox's Bazar", "area": null }
+  },
+  {
+    "id": "H14-22",
+    "group": "E_Hardened",
+    "language": "English",
+    "repeat_test": false,
+    "input": "Smoke coming from a residential meter box, no flames visible yet, residents evacuated safely.",
+    "expected": { "incident_type": "other", "acceptable_types": ["other", "fire", "UNKNOWN"], "people_affected": 0, "urgency": ["MEDIUM", "LOW"], "division": null, "district": null, "area": null }
+  }
+]
