@@ -5,7 +5,7 @@ compatibility_date = "2024-11-01"
 [vars]
 FIREBASE_PROJECT_ID = "resqnet-ce2e5"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
-ALLOWED_ORIGIN = "http://localhost:5173"
+ALLOWED_ORIGIN = "https://res-q-net-five.vercel.app,https://resqnet-ce2e5.web.app,https://resqnet-ce2e5.firebaseapp.com,https://*.vercel.app,http://localhost:5173"
 
 # Secrets (set via `wrangler secret put GEMINI_API_KEY`, NEVER commit):
 # - GEMINI_API_KEY

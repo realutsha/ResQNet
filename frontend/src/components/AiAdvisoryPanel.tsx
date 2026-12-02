@@ -5,6 +5,7 @@ import { User } from "firebase/auth";
 import { FirestoreCase } from "../shared/types/case";
 import {
   aiAdvisoryService,
+  AiAdvisoryClientError,
   AiAdvisoryResult,
   AI_UNAVAILABLE_MESSAGE,
 } from "../shared/services/aiAdvisoryService";
@@ -45,9 +46,13 @@ export const AiAdvisoryPanel: React.FC<AiAdvisoryPanelProps> = ({
         isCoordinator
       );
       setResult(advisory);
-    } catch {
+    } catch (err) {
       setResult(null);
-      setErrorMessage(t("ai.unavailable", AI_UNAVAILABLE_MESSAGE));
+      if (err instanceof AiAdvisoryClientError && err.code === "DESCRIPTION_TOO_SHORT") {
+        setErrorMessage(t("ai.descriptionTooShort", err.message));
+      } else {
+        setErrorMessage(t("ai.unavailable", AI_UNAVAILABLE_MESSAGE));
+      }
     } finally {
       setLoading(false);
     }
@@ -138,6 +143,33 @@ export const AiAdvisoryPanel: React.FC<AiAdvisoryPanelProps> = ({
               {result.incident_summary}
             </p>
           </div>
+
+          {result.reasoning && (
+            <div>
+              <span className="text-ink-faint text-[11px] block">{t("ai.reasoningLabel")}</span>
+              <p className="text-ink-muted text-[11px] leading-relaxed mt-0.5">
+                {result.reasoning}
+              </p>
+            </div>
+          )}
+
+          {result.suggested_resources.length > 0 && (
+            <div>
+              <span className="text-ink-faint text-[11px] block">
+                {t("ai.suggestedResources")}
+              </span>
+              <div className="flex flex-wrap gap-1.5 mt-1">
+                {result.suggested_resources.map((res) => (
+                  <span
+                    key={res}
+                    className="px-2 py-0.5 bg-navy-100 text-navy-900 border border-border rounded text-[10px] font-medium"
+                  >
+                    {res.replace(/_/g, " ")}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           {result.missing_information.length > 0 && (
             <div>

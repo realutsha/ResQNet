@@ -230,16 +230,19 @@
   },
   "ai": {
     "title": "AI Advisory Triage Assistant",
-    "analyzeButton": "Analyze with AI",
+    "analyzeButton": "Analyze with ResQNet AI",
     "analyzing": "Analyzing...",
     "privacyNote": "Advisory only. Contact, phone, medical details, and exact address are never sent. Coordinator retains full authority.",
     "unavailable": "AI analysis temporarily unavailable. Continue with manual assessment.",
+    "descriptionTooShort": "Case description is too short for AI analysis (minimum 10 characters).",
     "advisoryBadge": "AI-Generated Advisory Suggestion",
     "suggestedCategory": "Suggested Category",
     "suggestedUrgency": "Advisory Urgency",
     "casualtyCount": "Stated Casualties",
     "unknownValue": "Unknown",
     "summaryLabel": "Sanitized Summary",
+    "reasoningLabel": "Advisory Explanation",
+    "suggestedResources": "Suggested Relief Resources",
     "missingInfoLabel": "Missing Information",
     "uncertaintyLabel": "Uncertainty Indicators"
   }

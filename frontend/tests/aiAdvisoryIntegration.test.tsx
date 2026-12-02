@@ -8,7 +8,9 @@ import i18n from "../src/shared/i18n";
 import { AiAdvisoryPanel } from "../src/components/AiAdvisoryPanel";
 import {
   aiAdvisoryService,
+  AiAdvisoryClientError,
   AI_UNAVAILABLE_MESSAGE,
+  getProxyBaseUrl,
 } from "../src/shared/services/aiAdvisoryService";
 import { User } from "firebase/auth";
 
@@ -59,7 +61,9 @@ describe("Phase 2.0 — Coordinator AI Advisory Integration", () => {
             urgency_provenance: "inferred",
           },
           extracted_casualty_count: { value: null, provenance: "unknown" },
+          suggested_resources: ["rescue_team", "ambulance"],
           incident_summary: "Building fire reported.",
+          reasoning: "Active fire on 3rd floor warrants immediate rescue and medical support.",
           missing_information: [],
           uncertainty_indicators: [],
           safety_warnings: ["Advisory only."],
@@ -75,6 +79,8 @@ describe("Phase 2.0 — Coordinator AI Advisory Integration", () => {
     );
 
     expect(result.advisory).toBe(true);
+    expect(result.suggested_resources).toEqual(["rescue_team", "ambulance"]);
+    expect(result.reasoning).toContain("Active fire");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const bodyStr = String(fetchSpy.mock.calls[0][1]?.body);
     expect(bodyStr).not.toContain("contact");
@@ -110,5 +116,85 @@ describe("Phase 2.0 — Coordinator AI Advisory Integration", () => {
     await waitFor(() => {
       expect(screen.getByRole("status")).toBeInTheDocument();
     });
+  });
+
+  it("normalizes VITE_AI_PROXY_URL with trailing slash, quotes, or /api/analyze suffix", () => {
+    vi.stubEnv(
+      "VITE_AI_PROXY_URL",
+      ' "https://resqnet-ai-proxy.resqnet-utsha.workers.dev/api/analyze/" '
+    );
+    expect(getProxyBaseUrl()).toBe(
+      "https://resqnet-ai-proxy.resqnet-utsha.workers.dev"
+    );
+  });
+
+  it("surfaces DESCRIPTION_TOO_SHORT without calling fetch or leaking PII", async () => {
+    vi.stubEnv(
+      "VITE_AI_PROXY_URL",
+      "https://resqnet-ai-proxy.resqnet-utsha.workers.dev"
+    );
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    await expect(
+      aiAdvisoryService.analyzeCaseDescription(
+        { id: "case-short", originalMessage: "Help" },
+        mockUser,
+        true
+      )
+    ).rejects.toBeInstanceOf(AiAdvisoryClientError);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("supports backward-compatible 8-key Worker responses and never logs Firebase tokens", async () => {
+    vi.stubEnv(
+      "VITE_AI_PROXY_URL",
+      "https://resqnet-ai-proxy.resqnet-utsha.workers.dev"
+    );
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          advisory: true,
+          model: "gemini-3.5-flash-lite",
+          suggested_category: "flood",
+          category_provenance: "stated",
+          suggested_taxonomy: {
+            resqnet_category: "flood",
+            urgency_recommendation: "HIGH",
+            urgency_provenance: "inferred",
+          },
+          extracted_casualty_count: { value: null, provenance: "unknown" },
+          incident_summary: "Flood water rising in village.",
+          missing_information: ["District"],
+          uncertainty_indicators: [],
+          safety_warnings: ["Advisory only."],
+        }),
+        { status: 200 }
+      )
+    );
+
+    const result = await aiAdvisoryService.analyzeCaseDescription(
+      { id: "case-legacy", originalMessage: "Flood water rising in village." },
+      mockUser,
+      true
+    );
+    expect(result.suggested_resources).toEqual([]);
+    expect(result.reasoning).toBe("");
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: true, code: "FORBIDDEN_NOT_COORDINATOR" }), {
+        status: 403,
+      })
+    );
+    await expect(
+      aiAdvisoryService.analyzeCaseDescription(
+        { id: "case-403", originalMessage: "Flood water rising in village." },
+        mockUser,
+        true
+      )
+    ).rejects.toThrow(AI_UNAVAILABLE_MESSAGE);
+
+    const logged = warnSpy.mock.calls.flat().join(" ");
+    expect(logged).toContain("HTTP 403");
+    expect(logged).not.toContain("mock-firebase-id-token");
   });
 });
